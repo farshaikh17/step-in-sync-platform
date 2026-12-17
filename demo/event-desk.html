@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Desk · Step in Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--obsidian:#0a0a0b;--gold:#c8a96b;--bg:#f6f5f2;--ink:#111111;--muted:#666666;--line:#e6e2da;--serif:'Instrument Serif',Georgia,serif;--sans:'Outfit',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14.5px/1.55 var(--sans)}
+.topbar{background:var(--obsidian);color:#fff;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,169,107,.35);font-size:13px}
+.topbar a{color:var(--gold);text-decoration:none;font-weight:500}
+html.embedded .topbar{display:none}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 48px}
+small.kicker{font-weight:600;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;font-size:11px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:4px 0}
+h1{font-size:2.6rem}
+.lead{color:var(--muted);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav button{font:inherit;padding:8px 14px;border-radius:2px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:500;transition:all .15s}
+nav button:hover{border-color:var(--gold)}
+nav button[aria-pressed=true]{background:var(--obsidian);color:#fff;border-color:var(--gold)}
+section.card{padding:22px;background:#fff;border:1px solid var(--line);border-radius:3px}
+.sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#summary{font-weight:600;color:var(--ink);background:#faf9f6;border:1px solid var(--gold);padding:6px 14px;border-radius:2px;font-size:13px;margin:0}
+.scroll{overflow-x:auto;margin-bottom:18px}
+table{width:100%;border-collapse:collapse}
+th{background:#faf9f6;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em;padding:10px;border-bottom:1px solid var(--line);text-align:left}
+td{text-align:left;border-bottom:1px solid #f0ede7;padding:10px;font-size:13.5px}
+td.edit button{padding:5px 11px;font-size:12px;border-radius:2px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500}
+form#entry{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#faf9f6;padding:16px;border:1px solid var(--line)}
+label{display:grid;gap:4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted)}
+input,select,button{font:inherit;padding:9px 11px;border-radius:2px;border:1px solid var(--line);max-width:100%}
+button{background:#fff;cursor:pointer;font-weight:500}
+button[type=submit]{background:var(--obsidian);color:#fff;border-color:var(--gold);padding:10px 18px}
+#status{font-weight:500;color:#166534;margin:12px 0 0;min-height:22px}
+#tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+@media print{.topbar,nav,form,#tools,.edit{display:none}body{background:#fff}.wrap{padding:0}section.card{border:0;padding:0}body.hide-pickup-print .pickup-col{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span><strong style="font-family:Georgia,serif;color:#c8a96b;letter-spacing:.08em">STEP IN SYNC</strong> · Department Sheets</span>
+  <a href="app.html">Open Step in Sync App →</a>
+</div>
+<div class="wrap">
+  <small class="kicker">Planner Pro · 8 Department Sheets</small>
+  <h1>Event Desk</h1>
+  <p class="lead">Manage guest RSVPs, vegetarian meals, room allocations, vendor payouts, stage cues, and enquiries.</p>
+
+  <nav id="tabs" aria-label="Department"></nav>
+
+  <section class="card">
+    <div class="sheet-head">
+      <h2 id="heading"></h2>
+      <p id="summary"></p>
+    </div>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+    <form id="entry"></form>
+    <p role="status" id="status"></p>
+  </section>
+
+  <p id="tools">
+    <button type="button" id="csv">Download CSV</button>
+    <button type="button" onclick="window.print()">Print sheet</button>
+    <label id="pickupPrintWrap" style="display:inline-flex;gap:.4rem;align-items:center;margin-left:.4rem;text-transform:none;letter-spacing:0;color:var(--ink);font-size:13px">
+      <input type="checkbox" id="hidePickupPrint" checked> Hide pickup details when printing
+    </label>
+  </p>
+</div>
+<script>
+if(window.self!==window.top)document.documentElement.classList.add('embedded');
+const sheets={
+ 'Guest logistics':[['Household','text'],['Confirmed guests','count'],['Vegetarian meals','count'],['Table or room','text'],['Pickup','text']],
+ 'Vendor budget':[['Vendor','text'],['Service','text'],['Planned ₹','money'],['Agreed ₹','money'],['Paid ₹','money']],
+ 'Stage cues':[['Time','time'],['Performance','text'],['Music cue','text'],['Stage lead','text']],
+ 'Team tasks':[['Task','text'],['Owner','text'],['Due date','date'],['Status',['Open','In progress','Done']]],
+ 'Enquiries':[['Client or alias','text'],['Event date','date'],['Source',['Website planner','Instagram','Referral','Just Dial','Other']],['Stage',['Enquiry','Qualified','Quoted','Booked','Closed']],['Quote ₹','money'],['Booking ₹','money']],
+ 'Rehearsals':[['Group','text'],['Date','date'],['Time','time'],['Song','text'],['Coordinator','text']],
+ 'Corporate agenda':[['Time','time'],['Session','text'],['Speaker','text'],['Room','text']],
+ 'Social drafts':[['Publish date','date'],['Channel',['Instagram','Facebook','Website']],['Caption','text'],['Asset rights',['Pending','Cleared']],['Status',['Draft','Ready for review']]]
+};
+const $=id=>document.getElementById(id),key='step-in-sync.eventdesk.1';let state={},tab=Object.keys(sheets)[0],editIndex=null;
+try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch{}if(!state||typeof state!=='object'||Array.isArray(state))state={};
+for(const [name] of Object.entries(sheets))if(!Array.isArray(state[name]))state[name]=[];
+function save(note){try{localStorage.setItem(key,JSON.stringify(state));$('status').textContent=note||'Saved on this device.'}catch{$('status').textContent='Browser storage unavailable. Export before closing.'}}
+function textCell(tr,tag,value){const cell=document.createElement(tag);cell.textContent=value;tr.append(cell);return cell}
+function total(index){return state[tab].reduce((n,row)=>n+Number(row[index]),0)}
+function syncPrintClass(){document.body.classList.toggle('hide-pickup-print',Boolean($('hidePickupPrint')&&$('hidePickupPrint').checked));if($('pickupPrintWrap'))$('pickupPrintWrap').hidden=tab!=='Guest logistics'}
+if($('hidePickupPrint'))$('hidePickupPrint').onchange=syncPrintClass;
+function render(){
+ const fields=sheets[tab],rows=state[tab];$('heading').textContent=tab;$('entry').replaceChildren();$('tabs').replaceChildren();syncPrintClass();
+ for(const name of Object.keys(sheets)){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(tab===name));b.onclick=()=>{tab=name;editIndex=null;$('status').textContent='';render()};$('tabs').append(b)}
+ $('summary').textContent=tab==='Guest logistics'?total(1)+' confirmed · '+total(2)+' vegetarian meals':tab==='Vendor budget'?'₹'+(total(3)-total(4)).toLocaleString('en-IN')+' outstanding · ₹'+(total(3)-total(2)).toLocaleString('en-IN')+' agreed above plan':tab==='Enquiries'?rows.filter(row=>row[3]==='Booked').length+' booked · ₹'+rows.filter(row=>row[3]==='Booked').reduce((n,row)=>n+Number(row[5]),0).toLocaleString('en-IN')+' booking value':rows.length+' entries';
+ const head=document.createElement('tr');document.querySelector('thead').replaceChildren(head);for(const [i,[name]] of fields.entries()){const th=textCell(head,'th',name);if(tab==='Guest logistics'&&i===4)th.className='pickup-col'}textCell(head,'th','Edit').className='edit';
+ const body=document.querySelector('tbody');body.replaceChildren();for(const [index,row] of rows.entries()){const tr=document.createElement('tr');for(const [i,value] of row.entries()){const td=textCell(tr,'td',value);if(tab==='Guest logistics'&&i===4)td.className='pickup-col'}const cell=textCell(tr,'td','');cell.className='edit';const b=document.createElement('button');b.textContent='Edit';b.onclick=()=>{editIndex=index;render();$('entry').elements[0].focus()};cell.append(b);body.append(tr)}
+ for(const [i,[name,type]] of fields.entries()){const label=document.createElement('label');label.textContent=name;const input=document.createElement(Array.isArray(type)?'select':'input');if(Array.isArray(type)){for(const v of type)input.add(new Option(v,v))}else{input.type=['count','money'].includes(type)?'number':type;if(input.type==='number'){input.min=0;input.max=type==='count'?99999:999999999;input.step=type==='count'?1:'0.01'}input.maxLength=400}input.required=tab!=='Guest logistics'||i<3;input.name='field'+i;if(editIndex!==null)input.value=rows[editIndex][i];label.append(input);$('entry').append(label)}
+ const b=document.createElement('button');b.type='submit';b.textContent=editIndex===null?'Add entry':'Save changes';$('entry').append(b);if(editIndex!==null){const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>{editIndex=null;render()};$('entry').append(cancel)}
+}
+$('entry').onsubmit=e=>{
+ e.preventDefault();
+ const row=sheets[tab].map((_,i)=>e.target.elements['field'+i].value.trim());
+ if(!row[0])return;
+ if(tab==='Guest logistics'&&+row[2]>+row[1]){$('status').textContent='Vegetarian meals exceed confirmed guests.';return}
+ if(tab==='Social drafts'&&row[4]==='Ready for review'&&row[3]!=='Cleared'){$('status').textContent='Clear the asset rights before marking ready for review.';return}
+ let targetIndex=editIndex;
+ let note='';
+ if(targetIndex===null&&tab==='Guest logistics'){
+  const existingIdx=state[tab].findIndex(r=>r[0].trim().toLowerCase()===row[0].toLowerCase());
+  if(existingIdx!==-1){targetIndex=existingIdx;note='Updated existing household RSVP on this device.'}
+ }
+ if(targetIndex===null&&tab==='Enquiries'){
+  const existingIdx=state[tab].findIndex(r=>r[0].trim().toLowerCase()===row[0].toLowerCase()&&r[1]===row[1]);
+  if(existingIdx!==-1){targetIndex=existingIdx;note='Updated existing enquiry on this device.'}
+ }
+ if(tab==='Guest logistics'&&row[3]){
+  const normRoom=row[3].toLowerCase();
+  const conflicts=state[tab].filter((r,idx)=>idx!==targetIndex&&r[3]&&r[3].trim().toLowerCase()===normRoom).map(r=>r[0]);
+  if(conflicts.length){note=(note?note+' ':'Saved on this device. ')+'Warning: '+row[3]+' is already assigned to '+conflicts.join(', ')+'.'}
+ }
+ if(targetIndex===null)state[tab].push(row);else state[tab][targetIndex]=row;
+ editIndex=null;save(note);render()
+};
+function csvCell(value){let v=String(value);if(/^\s*[=+@-]|^[\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
+window.csvCell=csvCell;
+$('csv').onclick=()=>{const lines=[sheets[tab].map(f=>f[0]),...state[tab]].map(row=>row.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF',lines],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=tab+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};render()
+</script>
+</body>
+</html>

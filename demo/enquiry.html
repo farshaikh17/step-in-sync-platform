@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packages &amp; Consultation Enquiry · Step in Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--obsidian:#0a0a0b;--gold:#c8a96b;--bg:#f6f5f2;--ink:#111111;--muted:#666666;--line:#e6e2da;--serif:'Instrument Serif',Georgia,serif;--sans:'Outfit',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--sans)}
+.topbar{background:var(--obsidian);color:#fff;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,169,107,.35);font-size:13px}
+.topbar a{color:var(--gold);text-decoration:none;font-weight:500}
+html.embedded .topbar{display:none}
+main{max-width:940px;margin:auto;padding:34px 20px 56px}
+small.kicker{font-weight:600;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;font-size:11px}
+h1,h2,h3{font-family:var(--serif);margin:.2em 0;font-weight:400}
+h1{font-size:clamp(2.2rem,4.5vw,3.4rem);line-height:1.08}
+h1 em{color:var(--gold);font-style:italic}
+#context{color:var(--muted);margin:6px 0 22px;font-weight:300}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:2px;padding:18px;cursor:pointer;text-align:left;transition:all .15s;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--gold)}
+.card[aria-pressed="true"]{border-color:var(--gold);border-bottom:3px solid var(--gold);background:#fff}
+.card strong{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--ink)}
+.card .price{font-weight:600;font-size:14px;color:var(--gold)}
+.card small{color:var(--muted);font-size:13px;line-height:1.45}
+section{background:#fff;border:1px solid var(--line);border-radius:3px;padding:26px;margin:18px 0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+label{display:grid;gap:5px;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--muted)}
+input,button{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:2px;max-width:100%;color:var(--ink)}
+input[readonly]{background:#faf9f6;font-weight:600}
+button[type=submit]{grid-column:1 / -1;background:var(--obsidian);color:#fff;border:1px solid var(--gold);cursor:pointer;font-weight:500;padding:13px}
+button[type=submit]:hover{background:#1c1c20}
+.consent{grid-column:1 / -1;display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:400;font-size:13.5px;color:var(--ink);background:#faf9f6;padding:12px;border:1px solid var(--line)}
+.consent input{width:auto;margin-top:3px}
+#status{font-weight:500;color:#166534;margin:12px 0 0}
+.record{background:var(--obsidian);color:#fff;border:1px solid var(--gold);border-radius:3px;padding:22px;margin-top:16px}
+.record h3{color:var(--gold);margin-bottom:14px;font-size:24px}
+.record dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0}
+.record dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5)}
+.record dd{margin:2px 0 0;font-weight:500;font-size:14.5px}
+.record-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.record-actions a{color:var(--obsidian);background:var(--gold);padding:8px 16px;text-decoration:none;font-weight:600;font-size:13px}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:13.5px}
+.foot-links a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px solid var(--gold)}
+@media(max-width:640px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span><strong style="font-family:Georgia,serif;color:#c8a96b;letter-spacing:.08em">STEP IN SYNC</strong> · Packages &amp; Consultation</span>
+  <a href="app.html">Open Step in Sync App →</a>
+</div>
+<main>
+  <small class="kicker">Bespoke Celebrations</small>
+  <h1>Begin Your <em>Journey.</em></h1>
+  <p id="context">Select the wedding tier tailored to your celebration. Your partner referral and campaign remain attached through to consultation.</p>
+
+  <div class="grid" id="packages" role="group" aria-label="Packages">
+    <button type="button" class="card" data-pkg="Gallery" aria-pressed="true">
+      <strong>Gallery</strong>
+      <div class="price">₹299 / event (pilot)</div>
+      <small>1,000 optimized photos, 90-day private guest links, instant revocation &amp; offline keepsake.</small>
+    </button>
+    <button type="button" class="card" data-pkg="Guest Experience" aria-pressed="false">
+      <strong>Guest Experience</strong>
+      <div class="price">Bespoke Quote</div>
+      <small>Gallery + household RSVPs, vegetarian meal counts, room allocations &amp; itinerary.</small>
+    </button>
+    <button type="button" class="card" data-pkg="Planner Pro" aria-pressed="false">
+      <strong>Planner Pro</strong>
+      <div class="price">Bespoke Quote</div>
+      <small>Guest Experience + run of show, Sangeet stage cues, vendor ledger &amp; team tasks.</small>
+    </button>
+    <button type="button" class="card" data-pkg="Agency" aria-pressed="false">
+      <strong>Agency License</strong>
+      <div class="price">Subscription</div>
+      <small>Multi-wedding isolated workspace for planners &amp; studios, custom domain &amp; approvals.</small>
+    </button>
+  </div>
+
+  <section>
+    <h2 style="font-size:28px">Request Consultation</h2>
+    <form id="enquiryForm">
+      <label>Couple or planner name<input id="client" required maxlength="100" placeholder="Aanya &amp; Kabir"></label>
+      <label>WhatsApp or phone<input id="phone" required maxlength="30" placeholder="+91 98000 00000"></label>
+      <label>Event date<input id="eventDate" type="date" required></label>
+      <label>Selected package<input id="pkgInput" readonly value="Gallery"></label>
+      <label class="consent"><input type="checkbox" id="consent" required><span>I consent to Step in Sync contacting me regarding this wedding consultation.</span></label>
+      <button type="submit">Book Consultation</button>
+    </form>
+    <p role="status" id="status"></p>
+    <div id="receipt" class="record" hidden>
+      <h3>Consultation Record Confirmed</h3>
+      <dl id="receiptDetails"></dl>
+      <div class="record-actions">
+        <a id="waDraft" target="_blank" rel="noopener">Continue on WhatsApp</a>
+        <a href="app.html" style="background:transparent;color:#fff;border:1px solid var(--gold)">Open in Step in Sync App →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-links">
+    <a href="sangeet-planner.html">← Sangeet Timing Planner</a>
+    <a href="app.html">Operations App</a>
+    <a href="wedding-replay.html">360° Wedding Replay</a>
+  </div>
+</main>
+<script>
+if(window.self!==window.top)document.documentElement.classList.add('embedded');
+const $=id=>document.getElementById(id);
+const attrKey='step-in-sync.attribution.v1';
+const enqKey='step-in-sync.enquiries.v1';
+const deskKey='step-in-sync.eventdesk.1';
+
+function getAttribution(){
+  const params=new URLSearchParams(location.search);
+  let stored={};
+  try{stored=JSON.parse(localStorage.getItem(attrKey)||'{}')}catch{}
+  if(!stored||typeof stored!=='object')stored={};
+  const ref=(params.get('ref')||stored.ref||'').trim();
+  const campaign=(params.get('utm_campaign')||stored.campaign||'direct').trim();
+  const source=(params.get('utm_source')||stored.source||(ref?'referral':'website')).trim();
+  const page=(params.get('page')||'enquiry').trim();
+  const acts=params.get('acts')||stored.acts||'';
+  const mins=params.get('mins')||stored.mins||'';
+  const merged={ref,campaign,source,page,acts,mins};
+  try{localStorage.setItem(attrKey,JSON.stringify(merged))}catch{}
+  return merged;
+}
+
+const attr=getAttribution();
+if(attr.acts&&attr.mins){
+  $('context').textContent=`Sangeet plan carried over: ${attr.acts} acts (${attr.mins} min). Select a package to confirm one attributable consultation enquiry.`;
+}
+
+for(const card of document.querySelectorAll('#packages .card')){
+  card.onclick=()=>{
+    for(const c of document.querySelectorAll('#packages .card'))c.setAttribute('aria-pressed','false');
+    card.setAttribute('aria-pressed','true');
+    $('pkgInput').value=card.dataset.pkg;
+  };
+}
+
+function syncToEventDesk(record){
+  let desk={};
+  try{desk=JSON.parse(localStorage.getItem(deskKey)||'{}')}catch{}
+  if(!desk||typeof desk!=='object'||Array.isArray(desk))desk={};
+  if(!Array.isArray(desk['Enquiries']))desk['Enquiries']=[];
+  const sourceLabel=record.ref?`Referral: ${record.ref}`:(record.source==='instagram'?'Instagram':'Website planner');
+  const row=[record.client,record.eventDate,sourceLabel,record.bookingStatus,'0','0'];
+  const idx=desk['Enquiries'].findIndex(r=>r[0].trim().toLowerCase()===record.client.toLowerCase()&&r[1]===record.eventDate);
+  if(idx!==-1)desk['Enquiries'][idx]=row;
+  else desk['Enquiries'].push(row);
+  try{localStorage.setItem(deskKey,JSON.stringify(desk))}catch{}
+}
+
+$('enquiryForm').onsubmit=e=>{
+  e.preventDefault();
+  const client=$('client').value.trim();
+  const phone=$('phone').value.trim().replace(/\s+/g,' ');
+  const eventDate=$('eventDate').value;
+  const pkg=$('pkgInput').value;
+  const consent=$('consent').checked;
+  if(!client||!phone||!eventDate||!consent)return;
+
+  let list=[];
+  try{list=JSON.parse(localStorage.getItem(enqKey)||'[]')}catch{}
+  if(!Array.isArray(list))list=[];
+
+  const dedupeKey=phone.toLowerCase()+'|'+eventDate;
+  const existingIdx=list.findIndex(item=>item.dedupeKey===dedupeKey);
+  const record={
+    dedupeKey,
+    client,
+    phone,
+    eventDate,
+    package:pkg,
+    page:attr.page,
+    campaign:attr.campaign,
+    ref:attr.ref,
+    source:attr.source,
+    consent:consent?'Granted':'Declined',
+    bookingStatus:'Enquiry',
+    updatedAt:new Date().toISOString()
+  };
+
+  let duplicate=false;
+  if(existingIdx!==-1){
+    duplicate=true;
+    list[existingIdx]=record;
+  }else{
+    list.push(record);
+  }
+  try{localStorage.setItem(enqKey,JSON.stringify(list))}catch{}
+  syncToEventDesk(record);
+
+  $('status').textContent=duplicate
+    ?'Duplicate enquiry detected for this phone and date — updated existing enquiry record (1 total).'
+    :'Enquiry saved with campaign and partner attribution.';
+
+  const dl=$('receiptDetails');
+  dl.replaceChildren();
+  const fields=[
+    ['Page',record.page],
+    ['Campaign',record.campaign],
+    ['Partner Ref',record.ref||'None'],
+    ['Package',record.package],
+    ['Consent',record.consent],
+    ['Booking Status',record.bookingStatus]
+  ];
+  for(const [k,v] of fields){
+    const wrap=document.createElement('div');
+    const dt=document.createElement('dt');dt.textContent=k;
+    const dd=document.createElement('dd');dd.textContent=v;
+    wrap.append(dt,dd);
+    dl.append(wrap);
+  }
+  const refNote=record.ref?` | Ref: ${record.ref}`:'';
+  $('waDraft').href='https://wa.me/919867641693?text='+encodeURIComponent(`Hi Step in Sync! Enquiry for ${record.package} on ${record.eventDate} (${record.client}). Campaign: ${record.campaign}${refNote}.`);
+  $('receipt').hidden=false;
+};
+</script>
+</body>
+</html>

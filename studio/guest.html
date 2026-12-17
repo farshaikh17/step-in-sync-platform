@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedding Collection · Step in Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--obsidian:#0a0a0b;--gold:#c8a96b;--bg:#f6f5f2;--ink:#111111;--line:#e6e2da;--serif:'Instrument Serif',Georgia,serif;--sans:'Outfit',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--sans)}
+.wrap{max-width:1080px;margin:auto;padding:28px 20px 56px}
+.hero{background:var(--obsidian);color:#fff;border:1px solid var(--gold);border-radius:3px;padding:30px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px}
+.hero small{letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;font-size:11px}
+h1{font:400 clamp(2rem,5vw,3.4rem)/1.08 var(--serif);margin:6px 0 6px}
+#status{margin:0;color:rgba(255,255,255,.72);font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#download,button{font:inherit;padding:10px 18px;border-radius:2px;font-weight:500;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;font-size:14px}
+#download{background:var(--gold);color:var(--obsidian);border:1px solid var(--gold);font-weight:600}
+button{background:transparent;color:#fff;border:1px solid rgba(200,169,107,.5)}
+main{margin:24px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;border:1px solid var(--line);cursor:zoom-in;background:#111}
+#lightbox{position:fixed;inset:0;background:rgba(10,10,11,.94);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+#lightbox[data-open="true"]{display:flex}
+#lightbox img{max-width:94vw;max-height:90vh;border:1px solid var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <small>STEP IN SYNC · PRIVATE COLLECTION</small>
+      <h1 id="title">Wedding collection</h1>
+      <p id="status" role="status">Loading photos…</p>
+    </div>
+    <div class="actions">
+      <a id="download" hidden>Download offline album (ZIP)</a>
+      <button type="button" id="saveOffline" hidden>Save offline on this device</button>
+    </div>
+  </div>
+  <main id="photos"></main>
+</div>
+<div id="lightbox" role="dialog" aria-label="Full photo preview"><img alt=""></div>
+<script>
+const token=location.hash.slice(1);
+const base='/view/'+encodeURIComponent(token)+'/';
+const lb=document.getElementById('lightbox');
+lb.onclick=()=>{lb.dataset.open='false'};
+function attachZoom(img){img.onclick=()=>{lb.querySelector('img').src=img.src;lb.querySelector('img').alt=img.alt;lb.dataset.open='true'}}
+
+function openOfflineDB(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window))return reject(new Error('IndexedDB unavailable'));
+    const req=indexedDB.open('step-in-sync-offline-v1',1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('albums'))db.createObjectStore('albums',{keyPath:'token'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function saveAlbumOffline(albumName,items){
+  if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist()}catch{}}
+  const db=await openOfflineDB();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('albums','readwrite');
+    tx.objectStore('albums').put({token,album:albumName,savedAt:Date.now(),items});
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+async function loadAlbumOffline(){
+  const db=await openOfflineDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('albums','readonly');
+    const req=tx.objectStore('albums').get(token);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function renderPhotosFromBlobs(albumName,blobs,offlineNote){
+  document.querySelector('h1').textContent=albumName;
+  document.getElementById('status').textContent=blobs.length+' photos'+(offlineNote?' · '+offlineNote:'');
+  const main=document.querySelector('main');
+  main.replaceChildren();
+  for(const {id,blob} of blobs){
+    const img=new Image();
+    img.loading='lazy';
+    img.alt='Wedding photograph '+id;
+    img.src=URL.createObjectURL(blob);
+    attachZoom(img);
+    main.append(img);
+  }
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+
+(async()=>{
+  let resp;
+  try{
+    resp=await fetch(base+'list');
+  }catch(_networkErr){
+    const cached=await loadAlbumOffline().catch(()=>null);
+    if(cached&&cached.items&&cached.items.length){
+      renderPhotosFromBlobs(cached.album,cached.items,'Opened from offline device storage');
+      return;
+    }
+    throw Error('You appear to be offline and no local copy of this album was saved.');
+  }
+  if(!resp.ok){
+    throw Error('This collection has expired or its link was revoked.');
+  }
+  const d=await resp.json();
+  document.querySelector('h1').textContent=d.album;
+  document.getElementById('status').textContent=d.photos.length+' photos';
+  const link=document.getElementById('download');
+  link.href=base+'export';
+  link.hidden=false;
+
+  const saveBtn=document.getElementById('saveOffline');
+  saveBtn.hidden=false;
+  saveBtn.onclick=async()=>{
+    saveBtn.disabled=true;
+    saveBtn.textContent='Saving offline…';
+    try{
+      const items=[];
+      for(const id of d.photos){
+        const r=await fetch(base+id);
+        if(!r.ok)throw Error('Could not download photo '+id);
+        items.push({id,blob:await r.blob()});
+      }
+      await saveAlbumOffline(d.album,items);
+      saveBtn.textContent='Saved offline on this device';
+    }catch(err){
+      saveBtn.disabled=false;
+      saveBtn.textContent='Save offline on this device';
+      document.getElementById('status').textContent=err.message;
+    }
+  };
+
+  for(const id of d.photos){
+    const img=new Image();
+    img.loading='lazy';
+    img.alt='Wedding photograph '+id;
+    img.src=base+id;
+    attachZoom(img);
+    document.querySelector('main').append(img);
+  }
+})().catch(e=>document.getElementById('status').textContent=e.message);
+</script>
+</body>
+</html>

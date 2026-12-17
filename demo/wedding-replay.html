@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Wedding Replay 360° · Step in Sync</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0b;color:#fff;font:15px/1.5 system-ui;overflow:hidden}
+#stage{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.hud{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:2}
+.hud>*{pointer-events:auto;background:rgba(10,10,11,.86);backdrop-filter:blur(6px);padding:10px 16px;border:1px solid rgba(200,169,107,.45)}
+.controls{position:fixed;bottom:18px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;z-index:2}
+button,label.filebtn{font:inherit;padding:9px 16px;border:1px solid #c8a96b;background:#0a0a0b;color:#fff;cursor:pointer}
+button#gyroBtn{background:#c8a96b;color:#0a0a0b;font-weight:600}
+label.filebtn input{display:none}
+#status{font-size:13px;color:rgba(255,255,255,.78)}
+a{color:#c8a96b;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="360 degree panoramic wedding replay"></canvas>
+<div class="hud">
+  <div>
+    <strong style="color:#c8a96b;letter-spacing:.08em">STEP IN SYNC · 360° WEDDING REPLAY</strong>
+    <div id="status">Cleared rehearsal panorama · Click and drag to look around 360°</div>
+  </div>
+  <div><a href="app.html">← Step in Sync App</a></div>
+</div>
+<div class="controls">
+  <button type="button" id="gyroBtn">Enable gyro / headset look</button>
+  <button type="button" id="playBtn">Pause animation</button>
+  <label class="filebtn">Load local 360° MP4 / Photo<input type="file" id="mediaInput" accept="video/*,image/*"></label>
+</div>
+<script>
+const canvas=document.getElementById('stage');
+const gl=canvas.getContext('webgl');
+const statusEl=document.getElementById('status');
+
+const texCanvas=document.createElement('canvas');
+texCanvas.width=1024;texCanvas.height=512;
+const tctx=texCanvas.getContext('2d');
+
+let animPhase=0,playing=true,customMedia=null,isVideo=false;
+
+function drawRehearsalPanorama(t){
+  const w=texCanvas.width,h=texCanvas.height;
+  const sky=tctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#0a0a0b');
+  sky.addColorStop(0.45,'#1d1812');
+  sky.addColorStop(0.5,'#c8a96b');
+  sky.addColorStop(0.54,'#141416');
+  sky.addColorStop(1,'#080809');
+  tctx.fillStyle=sky;
+  tctx.fillRect(0,0,w,h);
+
+  for(let i=0;i<36;i++){
+    const x=(i/36)*w;
+    const y=h*0.36+Math.sin(i*0.6+t)*16;
+    tctx.fillStyle=i%2===0?'#e6c068':'#ffffff';
+    tctx.beginPath();tctx.arc(x,y,5,0,Math.PI*2);tctx.fill();
+  }
+  const labels=[
+    {x:w*0.25,text:'SANGEET STAGE · FRONT'},
+    {x:w*0.50,text:'FAMILY SEATING'},
+    {x:w*0.75,text:'DJ & SOUND BOOTH'},
+    {x:w*0.04,text:'ENTRANCE ARCH'}
+  ];
+  tctx.fillStyle='#ffffff';
+  tctx.font='italic 24px Georgia, serif';
+  for(const l of labels){
+    tctx.fillRect(l.x-3,h*0.50-24,6,48);
+    tctx.fillText(l.text,l.x+12,h*0.50+6);
+  }
+}
+
+let yaw=0,pitch=0,dragging=false,lastX=0,lastY=0,gyroActive=false;
+
+if(gl){
+  const vs=`attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision mediump float;
+  varying vec2 v;uniform sampler2D tex;uniform float yaw;uniform float pitch;uniform float aspect;
+  void main(){
+    vec3 dir=normalize(vec3(v.x*aspect,v.y,-1.2));
+    float cp=cos(pitch),sp=sin(pitch);
+    dir=vec3(dir.x,dir.y*cp-dir.z*sp,dir.y*sp+dir.z*cp);
+    float cy=cos(yaw),sy=sin(yaw);
+    dir=vec3(dir.x*cy+dir.z*sy,dir.y,-dir.x*sy+dir.z*cy);
+    float u=atan(dir.z,dir.x)/(6.2831853)+0.5;
+    float w=asin(clamp(dir.y,-1.0,1.0))/3.14159265+0.5;
+    gl_FragColor=texture2D(tex,vec2(u,1.0-w));
+  }`;
+  function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+  const prog=gl.createProgram();
+  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vs));
+  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(prog,'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+
+  const uYaw=gl.getUniformLocation(prog,'yaw');
+  const uPitch=gl.getUniformLocation(prog,'pitch');
+  const uAspect=gl.getUniformLocation(prog,'aspect');
+
+  function resize(){
+    canvas.width=window.innerWidth*devicePixelRatio;
+    canvas.height=window.innerHeight*devicePixelRatio;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  }
+  window.addEventListener('resize',resize);
+  resize();
+
+  function frame(){
+    if(playing&&!customMedia){animPhase+=0.03;drawRehearsalPanorama(animPhase)}
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    const source=(customMedia&&(isVideo?customMedia.readyState>=2:true))?customMedia:texCanvas;
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    gl.uniform1f(uYaw,yaw);
+    gl.uniform1f(uPitch,pitch);
+    gl.uniform1f(uAspect,canvas.width/Math.max(1,canvas.height));
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    requestAnimationFrame(frame);
+  }
+  drawRehearsalPanorama(0);
+  requestAnimationFrame(frame);
+}else{
+  statusEl.textContent='WebGL unavailable on this device.';
+}
+
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});
+window.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  yaw-=(e.clientX-lastX)*0.005;
+  pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-lastY)*0.005));
+  lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener('pointerup',()=>{dragging=false});
+
+document.getElementById('playBtn').onclick=()=>{
+  playing=!playing;
+  if(customMedia&&isVideo){playing?customMedia.play():customMedia.pause()}
+  document.getElementById('playBtn').textContent=playing?'Pause animation':'Resume animation';
+};
+
+document.getElementById('gyroBtn').onclick=async()=>{
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{
+      const res=await DeviceOrientationEvent.requestPermission();
+      if(res!=='granted'){statusEl.textContent='Gyroscope permission denied — drag to look around.';return}
+    }catch(err){statusEl.textContent='Gyroscope requires HTTPS on iOS — drag to look around.';return}
+  }
+  if(!gyroActive){
+    gyroActive=true;
+    window.addEventListener('deviceorientation',ev=>{
+      if(ev.alpha===null||dragging)return;
+      yaw=(ev.alpha||0)*Math.PI/180;
+      pitch=Math.max(-1.4,Math.min(1.4,((ev.beta||90)-90)*Math.PI/180));
+    });
+    statusEl.textContent='Gyroscope active · Turn phone or drag to look around';
+  }
+};
+
+document.getElementById('mediaInput').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const url=URL.createObjectURL(file);
+  if(file.type.startsWith('video/')){
+    const vid=document.createElement('video');
+    vid.src=url;vid.loop=true;vid.muted=true;vid.playsInline=true;vid.play();
+    customMedia=vid;isVideo=true;
+    statusEl.textContent='Playing local 360° video: '+file.name;
+  }else{
+    const img=new Image();
+    img.onload=()=>{customMedia=img;isVideo=false;statusEl.textContent='Viewing local 360° photo: '+file.name};
+    img.src=url;
+  }
+};
+</script>
+</body>
+</html>

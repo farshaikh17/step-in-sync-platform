@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "destination": "/demo/showcase.html" },
+    { "source": "/showcase", "destination": "/demo/showcase.html" },
+    { "source": "/app", "destination": "/demo/app.html" },
+    { "source": "/client", "destination": "/demo/client.html" },
+    { "source": "/sangeet", "destination": "/demo/sangeet-planner.html" },
+    { "source": "/enquiry", "destination": "/demo/enquiry.html" },
+    { "source": "/desk", "destination": "/demo/event-desk.html" },
+    { "source": "/replay", "destination": "/demo/wedding-replay.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
+}

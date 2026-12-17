@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sangeet Timing Planner · Step in Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--obsidian:#0a0a0b;--gold:#c8a96b;--bg:#f6f5f2;--ink:#111111;--muted:#666666;--line:#e6e2da;--serif:'Instrument Serif',Georgia,serif;--sans:'Outfit',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--sans)}
+.topbar{background:var(--obsidian);color:#fff;padding:13px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,169,107,.35);font-size:13px}
+.topbar a{color:var(--gold);text-decoration:none;font-weight:500}
+html.embedded .topbar{display:none}
+main{max-width:840px;margin:auto;padding:34px 20px 56px}
+small{font-weight:600;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;font-size:11px}
+h1{font:400 clamp(2.4rem,5vw,3.6rem)/1.05 var(--serif);margin:6px 0 10px}
+h1 em{color:var(--gold);font-style:italic}
+.lead{color:var(--muted);margin:0 0 22px;font-weight:300;font-size:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:24px;margin-bottom:18px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--muted)}
+input,button,a.btn{font:inherit}
+input{padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#faf9f6;color:var(--ink);font-size:15px}
+input:focus{outline:none;border-color:var(--gold);background:#fff}
+section.timeline{background:var(--obsidian);color:#fff;padding:26px 28px;margin:18px 0;border:1px solid rgba(200,169,107,.4);border-radius:3px}
+#summary{display:block;font-family:var(--serif);font-size:28px;font-weight:400;color:var(--gold);margin-bottom:14px}
+#order{margin:0;padding-left:20px;display:grid;gap:6px}
+#order li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#order li:last-child{border-bottom:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{padding:11px 18px;border-radius:2px;font-weight:500;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.primary{background:var(--obsidian);color:#fff;border:1px solid var(--gold)}
+.btn.whatsapp{background:var(--gold);color:var(--obsidian);border:1px solid var(--gold);font-weight:600}
+#attrBadge{display:inline-block;background:#fff;border:1px solid var(--gold);color:var(--ink);padding:5px 12px;font-size:12px;font-weight:500;margin-bottom:14px}
+@media print{.topbar,.actions,#attrBadge,form{display:none}main{padding:0}section.timeline{background:#fff;color:#000;border:1px solid #ccc}#summary{color:#000}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span><strong style="font-family:Georgia,serif;color:#c8a96b;letter-spacing:.08em">STEP IN SYNC</strong> · Sangeet Planner</span>
+  <a href="app.html">Open Step in Sync App →</a>
+</div>
+<main>
+  <small>Mumbai Premier Event Agency</small>
+  <h1>Time your <em>Sangeet.</em></h1>
+  <p class="lead">Calculate exact stage runtime including transitions between family performances. Print your running order or send it directly for a choreography consultation.</p>
+  <div id="attrBadge" hidden></div>
+
+  <div class="card">
+    <form id="plan">
+      <label>Start time<input id="start" type="time" required value="19:00"></label>
+      <label>Number of acts<input id="acts" type="number" required min="1" max="60" value="6"></label>
+      <label>Minutes per act<input id="length" type="number" required min="1" max="30" value="4"></label>
+      <label>Transition gap (min)<input id="gap" type="number" required min="0" max="20" value="2"></label>
+    </form>
+  </div>
+
+  <section class="timeline" aria-live="polite">
+    <strong id="summary"></strong>
+    <ol id="order"></ol>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="print">Print running order</button>
+    <a id="enquiry" class="btn primary" href="enquiry.html">Choose a package &amp; book consultation →</a>
+    <a id="quote" class="btn whatsapp" target="_blank" rel="noopener">Book Consultation on WhatsApp</a>
+  </div>
+</main>
+<script>
+if(window.self!==window.top)document.documentElement.classList.add('embedded');
+const attrKey='step-in-sync.attribution.v1';
+function loadAttr(){
+ const params=new URLSearchParams(location.search);
+ let attr={};
+ try{attr=JSON.parse(localStorage.getItem(attrKey)||'{}')}catch{}
+ if(!attr||typeof attr!=='object')attr={};
+ if(params.get('ref'))attr.ref=params.get('ref').trim();
+ if(params.get('utm_campaign'))attr.campaign=params.get('utm_campaign').trim();
+ if(params.get('utm_source'))attr.source=params.get('utm_source').trim();
+ attr.page=attr.page||'sangeet-planner';
+ try{localStorage.setItem(attrKey,JSON.stringify(attr))}catch{}
+ return attr;
+}
+const attr=loadAttr();
+if(attr.ref||attr.campaign){
+ const b=document.getElementById('attrBadge');
+ b.textContent='Partner & Campaign Tracked: '+(attr.ref||'Direct')+(attr.campaign?' · '+attr.campaign:'');
+ b.hidden=false;
+}
+function makePlan(start,acts,length,gap){
+ const format=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+(m>=1440?' (day +'+Math.floor(m/1440)+')':'');
+ const total=acts*length+(acts-1)*gap;
+ return {total,end:format(start+total),rows:Array.from({length:acts},(_,i)=>format(start+i*(length+gap))+' — Act '+(i+1))};
+}
+const el=id=>document.getElementById(id);
+function update(){
+ el('order').replaceChildren();
+ if(!el('plan').checkValidity()){el('summary').textContent='Enter values within the indicated limits.';el('quote').hidden=true;el('print').disabled=true;return}
+ const [h,m]=el('start').value.split(':').map(Number),n=Number(el('acts').value);
+ const p=makePlan(h*60+m,n,Number(el('length').value),Number(el('gap').value));
+ el('summary').textContent=p.total+' minutes · finishes at '+p.end;
+ for(const row of p.rows){const li=document.createElement('li');li.textContent=row;el('order').append(li)}
+ const tags=[];
+ if(attr.ref)tags.push('Ref: '+attr.ref);
+ if(attr.campaign)tags.push('Campaign: '+attr.campaign);
+ const tagSuffix=tags.length?' ['+tags.join(' | ')+']':'';
+ el('quote').href='https://wa.me/919867641693?text='+encodeURIComponent('Hi Step in Sync! I used your Sangeet Timing Planner. We are planning '+n+' acts over '+p.total+' minutes, starting at '+el('start').value+'. Can we discuss choreography?'+tagSuffix);
+ const eqParams=new URLSearchParams();
+ if(attr.ref)eqParams.set('ref',attr.ref);
+ if(attr.campaign)eqParams.set('utm_campaign',attr.campaign);
+ eqParams.set('acts',String(n));
+ eqParams.set('mins',String(p.total));
+ el('enquiry').href='enquiry.html?'+eqParams.toString();
+ el('quote').hidden=false;el('print').disabled=false;
+}
+el('plan').oninput=update;el('print').onclick=()=>window.print();update();
+</script>
+</body>
+</html>

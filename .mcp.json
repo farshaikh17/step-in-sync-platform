@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "step-in-sync": {
+      "command": "python",
+      "args": ["mcp/server.py"],
+      "description": "Local Step in Sync Antigravity MCP & MCP App server (celebrations, two-way Sangeet cues, deduplicated enquiries, household RSVPs)"
+    },
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp",
+      "description": "Official Cloudflare MCP for Workers, D1, R2, Zones, and stepinsync.in DNS"
+    },
+    "vercel": {
+      "url": "https://mcp.vercel.com",
+      "description": "Official Vercel MCP for deployments, projects, domains, and logs"
+    }
+  }
+}

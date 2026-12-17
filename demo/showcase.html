@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step in Sync · Luxury Wedding &amp; Event OS Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --obsidian:#0a0a0b;
+  --obsidian-2:#141416;
+  --gold:#c8a96b;
+  --gold-bright:#e6c068;
+  --gold-line:rgba(200,169,107,.35);
+  --canvas:#f6f5f2;
+  --surface:#ffffff;
+  --surface-soft:#faf9f6;
+  --ink:#111111;
+  --muted:#666666;
+  --line:#e6e2da;
+  --ok:#166534;
+  --ok-bg:#dcfce7;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15.5px/1.6 var(--sans)}
+
+/* Navbar */
+nav.topnav{
+  background:var(--obsidian);color:#fff;padding:15px 32px;
+  border-bottom:1px solid var(--gold-line);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.brand strong{font-family:var(--serif);font-size:23px;font-weight:400}
+.nav-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.btn{
+  font:500 13.5px var(--sans);padding:9px 18px;border-radius:2px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:all .15s;
+}
+.btn:hover{border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:var(--obsidian);border-color:var(--gold);font-weight:600}
+.btn.gold:hover{background:var(--gold-bright)}
+.btn.dark{background:var(--obsidian);color:#fff;border-color:var(--gold)}
+.btn.outline-gold{background:transparent;color:var(--gold);border:1px solid var(--gold-line)}
+.btn.outline-gold:hover{background:rgba(200,169,107,.12)}
+.btn.sm{padding:6px 12px;font-size:12.5px}
+
+/* Hero */
+.hero{
+  background:radial-gradient(circle at 75% 25%, rgba(200,169,107,.14) 0%, rgba(10,10,11,0) 55%), var(--obsidian);
+  color:#fff;padding:64px 28px 56px;border-bottom:1px solid var(--gold-line);
+}
+.hero-inner{max-width:1200px;margin:auto;display:grid;grid-template-columns:1.25fr .95fr;gap:38px;align-items:center}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hero h1{font-family:var(--serif);font-size:clamp(2.6rem,5.4vw,4.5rem);font-weight:400;line-height:1.03;margin:10px 0 16px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{font-size:18px;font-weight:300;color:rgba(255,255,255,.78);margin:0 0 26px;max-width:600px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+
+.hero-card{
+  background:var(--obsidian-2);border:1px solid var(--gold-line);padding:24px;border-radius:3px;
+  display:grid;gap:14px;
+}
+.hc-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.hc-row strong{display:block;font-size:14.5px;font-weight:500}
+.hc-row span{font-size:12.5px;color:rgba(255,255,255,.6)}
+
+/* Sections */
+main{max-width:1200px;margin:auto;padding:44px 24px 72px;display:grid;gap:52px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sec-head h2{font-family:var(--serif);font-size:clamp(2rem,4vw,2.9rem);font-weight:400;margin:4px 0 0;line-height:1.08}
+.sec-head h2 em{color:var(--gold);font-style:italic}
+.sec-head p{margin:4px 0 0;color:var(--muted);max-width:620px}
+
+/* Role Switcher Showcase */
+.role-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.role-btn{
+  padding:10px 18px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font:500 14px var(--sans);cursor:pointer;border-radius:2px;transition:all .15s;
+}
+.role-btn:hover{border-color:var(--gold)}
+.role-btn[aria-pressed="true"]{background:var(--obsidian);color:#fff;border-color:var(--gold)}
+
+.demo-stage{
+  background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+  box-shadow:0 16px 44px rgba(10,10,11,.07);
+}
+.stage-bar{
+  background:var(--surface-soft);padding:12px 20px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.stage-bar strong{font-family:var(--serif);font-size:22px;font-weight:400}
+.stage-grid{display:grid;grid-template-columns:360px 1fr;min-height:580px}
+.stage-story{padding:24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;background:var(--surface-soft)}
+.story-pill{display:inline-block;padding:3px 10px;background:var(--ok-bg);color:var(--ok);font-size:11.5px;font-weight:600;align-self:flex-start}
+.stage-story h3{font-family:var(--serif);font-size:26px;font-weight:400;margin:0;line-height:1.15}
+.stage-story p{margin:0;color:var(--muted);font-size:14px}
+.story-points{list-style:none;padding:0;margin:4px 0;display:grid;gap:9px;font-size:13.5px}
+.story-points li{padding-left:18px;position:relative}
+.story-points li::before{content:'◆';position:absolute;left:0;color:var(--gold);font-size:10px;top:3px}
+.stage-frame{width:100%;height:600px;border:0;background:#fff}
+
+/* Live Interactive Sync Showcase */
+.sync-card{
+  background:var(--obsidian-2);color:#fff;border:1px solid var(--gold-line);padding:28px;border-radius:4px;
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;
+}
+.sync-pane{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:20px;border-radius:3px}
+.sync-pane small{text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-size:10.5px;font-weight:600}
+.sync-pane h3{font-family:var(--serif);font-size:25px;font-weight:400;margin:4px 0 12px}
+
+/* Cards Grid */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tier-card{
+  background:#fff;border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:10px;
+}
+.tier-card.featured{border-color:var(--gold);border-top:3px solid var(--gold)}
+.tier-card h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:0}
+.tier-price{font-size:15px;font-weight:600;color:var(--gold)}
+.tier-card p{margin:0;font-size:13.5px;color:var(--muted)}
+.tier-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:13px}
+
+/* Share Modal */
+dialog{border:1px solid var(--gold);padding:0;max-width:500px;width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,11,.7);backdrop-filter:blur(3px)}
+.modal-head{background:var(--obsidian);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--gold-line)}
+.modal-head h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:0}
+.modal-body{padding:20px;display:grid;gap:12px}
+.share-box{background:var(--surface-soft);border:1px solid var(--line);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+footer{background:var(--obsidian);color:rgba(255,255,255,.6);padding:28px;border-top:1px solid var(--gold-line);text-align:center;font-size:13px}
+
+@media(max-width:980px){
+  .hero-inner,.stage-grid,.sync-card,.grid-4{grid-template-columns:1fr}
+  .stage-story{border-right:0;border-bottom:1px solid var(--line)}
+  .stage-frame{height:480px}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="showcase.html">
+    <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" stroke="#c8a96b" stroke-width="1"/>
+      <text x="8" y="27" fill="#c8a96b" font-family="Georgia, serif" font-size="20" font-style="italic">SS</text>
+      <path d="M31 7 L32.2 10 L35 11 L32.2 12 L31 15 L29.8 12 L27 11 L29.8 10 Z" fill="#e6c068"/>
+    </svg>
+    <div>
+      <small>Mumbai Premier Event Agency</small>
+      <strong>Step in Sync · Platform Showcase</strong>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a class="btn outline-gold sm" href="app.html">Team &amp; Choreographer App</a>
+    <a class="btn outline-gold sm" href="client.html?event=evt-aarav-meera">Couple &amp; Family Portal</a>
+    <a class="btn outline-gold sm" href="sangeet-planner.html?ref=studio_raj">Sangeet Tool</a>
+    <button type="button" class="btn gold sm" onclick="document.getElementById('shareModal').showModal()">Share Demo Links</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Every Celebration, Perfectly In Sync</div>
+      <h1>One Platform for <em>Couples, Choreographers</em> &amp; Planners.</h1>
+      <p>From the moment a couple calculates their Sangeet lineup on Instagram to rehearsal practice videos, guest RSVPs, vendor budgets, and private offline photo albums—built for Step in Sync and ready to license to partner agencies.</p>
+      <div class="hero-ctas">
+        <a class="btn gold" href="app.html">Launch Team Command Center →</a>
+        <a class="btn outline-gold" href="client.html?event=evt-aarav-meera">Preview Client Experience →</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-row">
+        <div><strong>Two-Way Sangeet Studio</strong><span>Choreographer sets songs &amp; times · Family practices &amp; requests changes</span></div>
+        <a class="btn gold sm" href="#tour" onclick="selectRole('client')">Try</a>
+      </div>
+      <div class="hc-row">
+        <div><strong>Hospitality &amp; Guest Guard</strong><span>Auto-updates repeat RSVPs · Flags duplicate hotel rooms instantly</span></div>
+        <a class="btn outline-gold sm" href="#tour" onclick="selectRole('agency')">Try</a>
+      </div>
+      <div class="hc-row">
+        <div><strong>Private Gallery &amp; Offline Keepsake</strong><span>1,000 photos per wedding · 90-day revocable links · Phone offline save</span></div>
+        <a class="btn outline-gold sm" href="#tour" onclick="selectRole('agency')">Try</a>
+      </div>
+      <div class="hc-row">
+        <div><strong>360° Sangeet Spatial Replay</strong><span>Look around the rehearsal or Sangeet stage on any phone or headset</span></div>
+        <a class="btn outline-gold sm" href="#tour" onclick="selectRole('replay')">Try</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- Interactive Multi-Role Walkthrough -->
+  <section id="tour">
+    <div class="sec-head">
+      <div>
+        <small>Interactive Product Tour</small>
+        <h2>Experience Every <em>Perspective.</em></h2>
+        <p>Click any role below to inspect the live product screen as a couple, a choreographer, a partner photographer, or a guest.</p>
+      </div>
+    </div>
+
+    <div class="role-tabs" role="group" aria-label="Product Perspectives">
+      <button type="button" class="role-btn" data-role="client" aria-pressed="true" onclick="selectRole('client')">1. Couple &amp; Family Portal</button>
+      <button type="button" class="role-btn" data-role="agency" aria-pressed="false" onclick="selectRole('agency')">2. Agency &amp; Choreographer Command</button>
+      <button type="button" class="role-btn" data-role="acquisition" aria-pressed="false" onclick="selectRole('acquisition')">3. Couple Discovery &amp; Enquiry</button>
+      <button type="button" class="role-btn" data-role="replay" aria-pressed="false" onclick="selectRole('replay')">4. 360° Stage Replay</button>
+    </div>
+
+    <div class="demo-stage">
+      <div class="stage-bar">
+        <strong id="stageTitle">Couple &amp; Family Celebration Portal</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a id="stageOpenBtn" class="btn gold sm" href="client.html?event=evt-aarav-meera" target="_blank" rel="noopener">Open Fullscreen ↗</a>
+        </div>
+      </div>
+      <div class="stage-grid">
+        <div class="stage-story">
+          <span class="story-pill" id="storyTag">Zero Technical Jargon</span>
+          <h3 id="storyHeading">What Aarav &amp; Meera see on their phone</h3>
+          <p id="storyCopy">Warm, curated celebration hospitality. Couples and cousins open one private link to practice dances, send song changes, confirm vegetarian meals, and view approved photos.</p>
+          <ul class="story-points" id="storyPoints">
+            <li>Watch choreographer step guides or upload family practice videos</li>
+            <li>Request song swaps without messy WhatsApp group threads</li>
+            <li>Confirm family headcounts and vegetarian meals in seconds</li>
+            <li>View wedding galleries or save an offline keepsake</li>
+          </ul>
+          <div style="margin-top:auto">
+            <a id="storyLaunchBtn" class="btn dark" style="width:100%;justify-content:center" href="client.html?event=evt-aarav-meera" target="_blank">Open in New Tab →</a>
+          </div>
+        </div>
+        <iframe id="stageFrame" class="stage-frame" src="client.html?event=evt-aarav-meera" title="Interactive Product Preview"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Two-Way Handshake Demo -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <small>Two-Way Sangeet Synchronization</small>
+        <h2>Choreographer <em>Meets</em> Client in Real Time.</h2>
+        <p>Test how a client song request or family RSVP flows straight into the Step in Sync planner workspace without re-typing.</p>
+      </div>
+    </div>
+    <div class="sync-card">
+      <div class="sync-pane">
+        <small>Client Portal Action</small>
+        <h3>Send a Live Client Song Request</h3>
+        <p style="font-size:13.5px;color:rgba(255,255,255,.72);margin:0 0 14px">Submit a sample change from Meera &amp; Aarav—then open the Team App to see it waiting for choreographer approval.</p>
+        <div style="display:grid;gap:10px">
+          <input id="simNote" value="Can we start Couple Finale with an acoustic flute intro?" style="padding:9px 11px;background:#0a0a0b;color:#fff;border:1px solid var(--gold-line)">
+          <button type="button" class="btn gold" onclick="sendLiveSyncDemo()">Send Request to Choreographer →</button>
+        </div>
+      </div>
+      <div class="sync-pane">
+        <small>Choreographer &amp; Team Result</small>
+        <h3>Live Request Queue Status</h3>
+        <div id="syncStatusBox" style="font-size:14px;color:rgba(255,255,255,.85);min-height:74px;display:flex;align-items:center">
+          Click the button on the left to send a real update across both portals.
+        </div>
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn outline-gold sm" href="app.html" target="_blank">Verify in Team App ↗</a>
+          <a class="btn outline-gold sm" href="client.html?event=evt-aarav-meera" target="_blank">Verify in Client Portal ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commercial Tiers & White-Label Reselling -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <small>Commercial Rollout &amp; Agency Licensing</small>
+        <h2>Built for Step in Sync, <em>Ready to Resell.</em></h2>
+        <p>Start with one private wedding gallery and expand smoothly into full agency licensing—keeping every client's data isolated under your brand.</p>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="tier-card">
+        <h3>Gallery</h3>
+        <div class="tier-price">₹299 / event (pilot)</div>
+        <p>For photographers &amp; couples delivering curated wedding collections.</p>
+        <ul class="tier-list">
+          <li>• 1,000 HD photos per wedding</li>
+          <li>• 90-day private revocable links</li>
+          <li>• Smart damaged-file protection</li>
+          <li>• Offline phone &amp; ZIP keepsakes</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <h3>Guest Experience</h3>
+        <div class="tier-price">Per Celebration</div>
+        <p>For couples coordinating families, meals, and Sangeet rehearsals.</p>
+        <ul class="tier-list">
+          <li>• Everything in Gallery</li>
+          <li>• Client Sangeet Practice Portal</li>
+          <li>• Household RSVPs &amp; Veg counts</li>
+          <li>• Room &amp; seating conflict checks</li>
+        </ul>
+      </div>
+      <div class="tier-card featured">
+        <h3>Planner Pro</h3>
+        <div class="tier-price">Per Event + Team</div>
+        <p>Full production desk for lead planners &amp; choreographers.</p>
+        <ul class="tier-list">
+          <li>• Everything in Guest Experience</li>
+          <li>• Stage cue sheet &amp; timing sync</li>
+          <li>• Vendor contracts &amp; due ledger</li>
+          <li>• Partner referral lead tracking</li>
+        </ul>
+      </div>
+      <div class="tier-card">
+        <h3>Agency License</h3>
+        <div class="tier-price">B2B Subscription</div>
+        <p>White-label platform for external wedding planners &amp; studios.</p>
+        <ul class="tier-list">
+          <li>• Custom agency name &amp; domain</li>
+          <li>• Multi-wedding isolated vaults</li>
+          <li>• 360° Spatial Replay pilot</li>
+          <li>• Cloudflare zero-egress cloud</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="shareModal">
+  <div class="modal-head">
+    <h3>Share Step in Sync Portals</h3>
+    <button type="button" aria-label="Close Share Modal" class="btn sm" onclick="document.getElementById('shareModal').close()" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25)">✕</button>
+  </div>
+  <div class="modal-body">
+    <p style="margin:0;font-size:13.5px;color:var(--muted)">Use these direct links during client meetings or deploy the project to Cloudflare/Vercel so anyone can open them remotely from their phone.</p>
+    <div class="share-box">
+      <div><strong>Showcase Screen</strong><div style="font-size:12px;color:var(--muted)" id="urlShowcase"></div></div>
+      <button type="button" class="btn gold sm" onclick="copyUrl('urlShowcase', this)">Copy</button>
+    </div>
+    <div class="share-box">
+      <div><strong>Couple &amp; Family Portal</strong><div style="font-size:12px;color:var(--muted)" id="urlClient"></div></div>
+      <button type="button" class="btn gold sm" onclick="copyUrl('urlClient', this)">Copy</button>
+    </div>
+    <div class="share-box">
+      <div><strong>Team &amp; Choreographer App</strong><div style="font-size:12px;color:var(--muted)" id="urlApp"></div></div>
+      <button type="button" class="btn gold sm" onclick="copyUrl('urlApp', this)">Copy</button>
+    </div>
+    <div class="share-box">
+      <div><strong>Partner Sangeet Funnel</strong><div style="font-size:12px;color:var(--muted)" id="urlFunnel"></div></div>
+      <button type="button" class="btn gold sm" onclick="copyUrl('urlFunnel', this)">Copy</button>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  © Step in Sync · Mumbai Premier Event Agency · Ready for <code>stepinsync.in</code> &amp; <code>app.stepinsync.com</code>
+</footer>
+
+<script>
+const ROLES = {
+  client: {
+    title: 'Couple & Family Celebration Portal',
+    url: 'client.html?event=evt-aarav-meera',
+    tag: 'Zero Technical Jargon',
+    heading: 'What Aarav & Meera see on their phone',
+    copy: 'Warm, curated celebration hospitality. Couples and cousins open one private link to practice dances, send song changes, confirm vegetarian meals, and view approved photos.',
+    points: [
+      'Watch choreographer step guides or upload family practice videos',
+      'Request song swaps without messy WhatsApp group threads',
+      'Confirm family headcounts and vegetarian meals in seconds',
+      'View wedding galleries or save an offline keepsake'
+    ]
+  },
+  agency: {
+    title: 'Step in Sync Team & Choreographer Command Center',
+    url: 'app.html',
+    tag: 'Full Operations OS',
+    heading: 'How your planners & choreographers run every wedding',
+    copy: 'Manage multiple weddings from one obsidian-and-gold command desk. Approve client song requests, catch hotel room collisions automatically, track vendor payouts, and deliver private photo albums.',
+    points: [
+      'Two-way Sangeet cues with reorder, visibility toggles & client request inbox',
+      'Instant collision alerts when two families share a suite or room',
+      'Smart gallery upload protects valid photos even if one file is damaged',
+      'White-label settings ready to resell to partner planning agencies'
+    ]
+  },
+  acquisition: {
+    title: 'Couple Sangeet Calculator & Partner Referral Funnel',
+    url: 'sangeet-planner.html?ref=studio_raj&utm_campaign=showcase_demo',
+    tag: 'Zero Ad Spend Growth',
+    heading: 'Turn Instagram & photographer shares into booked weddings',
+    copy: 'Couples use a free Sangeet runtime calculator first, then choose a wedding package and book a consultation—carrying the exact photographer referral code all the way into your CRM.',
+    points: [
+      'Calculates exact Sangeet end time including stage transitions',
+      'Preserves ?ref=partner_code across pages into the consultation record',
+      'Prevents duplicate enquiries for the same phone and event date',
+      'Compares owned channel bookings directly against Just Dial spend'
+    ]
+  },
+  replay: {
+    title: '360° Spatial Sangeet Memory Replay',
+    url: 'wedding-replay.html',
+    tag: 'Premium Add-On Pilot',
+    heading: 'Relive the Sangeet from the center of the stage',
+    copy: 'One stationary 360° camera records key performances into a private panoramic link—couples and NRI relatives can drag on screen or tilt their phone to look around the celebration.',
+    points: [
+      'Smooth 360° pan across stage, family seating, and lighting',
+      'Works with touch drag, desktop mouse, and mobile gyroscope',
+      'Supports loading local 360° equirectangular MP4 clips or photos'
+    ]
+  }
+};
+
+function selectRole(role) {
+  const cfg = ROLES[role] || ROLES.client;
+  for (const b of document.querySelectorAll('.role-btn')) {
+    b.setAttribute('aria-pressed', b.dataset.role === role ? 'true' : 'false');
+  }
+  document.getElementById('stageTitle').textContent = cfg.title;
+  document.getElementById('stageOpenBtn').href = cfg.url;
+  document.getElementById('storyLaunchBtn').href = cfg.url;
+  document.getElementById('storyTag').textContent = cfg.tag;
+  document.getElementById('storyHeading').textContent = cfg.heading;
+  document.getElementById('storyCopy').textContent = cfg.copy;
+  document.getElementById('stageFrame').src = cfg.url;
+  const ul = document.getElementById('storyPoints');
+  ul.replaceChildren();
+  for (const pt of cfg.points) {
+    const li = document.createElement('li');
+    li.textContent = pt;
+    ul.append(li);
+  }
+}
+
+async function sendLiveSyncDemo() {
+  const note = (document.getElementById('simNote').value || '').trim();
+  if (!note) return;
+  const key = 'step-in-sync.platform.v2';
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+  if (!data || !Array.isArray(data.events) || !data.events.length) {
+    data = {
+      events: [{
+        id: 'evt-aarav-meera',
+        name: 'Aarav & Meera',
+        date: '2026-12-20',
+        venue: 'Taj Lands End, Mumbai',
+        lead: 'Rohan Malhotra',
+        sangeetConfig: { start: '19:30', acts: 5, length: 4, gap: 2 },
+        cues: [{ id: 'c5', time: '19:54', title: 'Aarav & Meera Finale', track: 'Kesariya Orchestral', performers: 'Couple + Full Cast', lead: 'Rohan', status: 'Ready', visibleToClient: true }],
+        clientRequests: [],
+        guests: [],
+        collections: [{ id: 'col-sangeet', name: 'Family Sangeet' }],
+        shares: []
+      }]
+    };
+  }
+  const evt = data.events[0];
+  if (!Array.isArray(evt.clientRequests)) evt.clientRequests = [];
+  evt.clientRequests.unshift({
+    id: 'cr-show-' + Date.now(),
+    from: 'Meera & Aarav (Showcase)',
+    actId: 'c5',
+    actTitle: 'Aarav & Meera Finale',
+    type: 'Song Change',
+    note,
+    videoName: '',
+    videoId: '',
+    status: 'Pending',
+    createdAt: 'Just now'
+  });
+  localStorage.setItem(key, JSON.stringify(data));
+  if (location.protocol.startsWith('http')) {
+    fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+  }
+  const frame = document.getElementById('stageFrame');
+  if (frame && frame.contentWindow) {
+    try { frame.contentWindow.dispatchEvent(new StorageEvent('storage', { key })); } catch {}
+  }
+  document.getElementById('syncStatusBox').innerHTML = `<div><strong style="color:#e6c068">Delivered to Choreographer Queue!</strong><br>"${note.replace(/</g,'&lt;')}" is now awaiting approval inside the Team App for ${evt.name}.</div>`;
+}
+
+(function populateShareUrls() {
+  const base = location.href.replace(/[^/]*$/, '');
+  document.getElementById('urlShowcase').textContent = base + 'showcase.html';
+  document.getElementById('urlClient').textContent = base + 'client.html?event=evt-aarav-meera';
+  document.getElementById('urlApp').textContent = base + 'app.html';
+  document.getElementById('urlFunnel').textContent = base + 'sangeet-planner.html?ref=studio_raj';
+})();
+
+function copyUrl(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  if (btn) {
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  }
+}
+</script>
+</body>
+</html>

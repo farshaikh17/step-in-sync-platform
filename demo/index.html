@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step in Sync · Sample Wedding Workspace</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#faf7f2;--ink:#2c1822;--muted:#6d5862;--plum:#4e1f36;--gold:#c2914b;--border:#e6dcd1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Segoe UI',system-ui,-apple-system,sans-serif}
+.topbar{background:#2c1420;color:#faf4ed;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;font-size:.88rem}
+.topbar a{color:#f2d2a0;text-decoration:none;font-weight:600}
+main{max-width:900px;margin:auto;padding:24px 20px 48px}
+header{padding:32px;background:linear-gradient(135deg,#4e1f36 0%,#2b101d 100%);color:#fff6e9;border-radius:18px;box-shadow:0 10px 28px rgba(44,24,34,.14)}
+header small{letter-spacing:.14em;text-transform:uppercase;color:#e6c086;font-weight:700;font-size:.74rem}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);margin:6px 0 4px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+button,input,select{font:inherit;padding:10px 14px;border:1px solid #d5c7ce;border-radius:9px}
+button{cursor:pointer;background:white;color:var(--plum);font-weight:600}
+button[aria-pressed=true]{background:var(--plum);color:white;border-color:var(--plum)}
+form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}
+label{display:grid;gap:5px;font-size:.88rem;font-weight:600}
+section{padding:24px;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 20px rgba(44,24,34,.05)}
+#acts{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+#acts li{padding:10px 14px;background:#fdf9f4;border:1px solid var(--border);border-radius:8px;font-weight:500}
+#replies{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+#replies label{background:#fdf9f4;padding:12px;border:1px solid var(--border);border-radius:10px}
+img{width:170px;height:125px;object-fit:cover;border-radius:10px;margin:6px;border:1px solid var(--border)}
+footer{margin-top:24px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+footer a{color:var(--plum);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span><strong style="font-family:Georgia,serif;color:#c8a96b;letter-spacing:.08em">STEP IN SYNC</strong> · Sample Couple Workspace</span>
+  <a href="app.html">Open Step in Sync App →</a>
+</div>
+<main>
+  <header>
+    <small>Step in Sync · Sample Client View</small>
+    <h1>Aanya &amp; Kabir</h1>
+    <div>Jaipur Destination Wedding · Interactive Couple Preview</div>
+  </header>
+
+  <nav aria-label="Wedding workspace">
+    <button data-tab="schedule">Run of show</button>
+    <button data-tab="guests">Guest list</button>
+    <button data-tab="gallery">Photo gallery</button>
+  </nav>
+
+  <section id="schedule">
+    <h2>Sangeet running order</h2>
+    <ul id="acts"></ul>
+    <form id="actForm">
+      <label>Time<input type="time" name="time" required></label>
+      <label>Performance<input name="act" required maxlength="80" placeholder="Couple entry dance"></label>
+      <button>Add to schedule</button>
+    </form>
+  </section>
+
+  <section id="guests" hidden>
+    <h2>Guest replies</h2>
+    <p id="total" aria-live="polite" style="font-weight:700;color:var(--plum)"></p>
+    <div id="replies"></div>
+  </section>
+
+  <section id="gallery" hidden>
+    <h2>Preview a collection</h2>
+    <p>Select local photos to preview how a performance album looks. They stay on this device and clear when you close or reload the page.</p>
+    <label>Choose photos<input id="files" type="file" multiple accept="image/*"></label>
+    <div id="photos"></div>
+  </section>
+
+  <footer>
+    <div>
+      <a href="app.html"><strong>Step in Sync App</strong></a> ·
+      <a href="event-desk.html">Operations Event Desk</a> ·
+      <a href="sangeet-planner.html">Sangeet Planner</a> ·
+      <a href="enquiry.html">Packages &amp; Enquiry</a> ·
+      <a href="wedding-replay.html">360° Replay</a>
+    </div>
+    <div>
+      <button id="reset">Reset sample workspace</button>
+    </div>
+  </footer>
+</main>
+<script>
+const initial={acts:[['19:00','Welcome dance'],['19:20','Couple’s first dance']],guests:[['Meera','Confirmed'],['Arjun','Awaiting reply'],['Tara','Awaiting reply']]};
+const key='step-in-sync.demo.v1';
+let data=structuredClone(initial);
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.acts)&&Array.isArray(saved.guests))data=saved}catch{}
+const byId=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{}}
+function render(){
+ byId('acts').replaceChildren();for(const [time,name] of [...data.acts].sort((a,b)=>a[0].localeCompare(b[0]))){const row=document.createElement('li');row.textContent=time+' · '+name;byId('acts').append(row)}
+ byId('total').textContent=data.guests.filter(g=>g[1]==='Confirmed').length+' of '+data.guests.length+' guests confirmed';
+ byId('replies').replaceChildren();data.guests.forEach(([name,status],index)=>{const label=document.createElement('label');label.textContent=name;const select=document.createElement('select');for(const value of ['Awaiting reply','Confirmed','Declined'])select.add(new Option(value,value));select.value=status;select.onchange=()=>{data.guests[index][1]=select.value;save();byId('total').textContent=data.guests.filter(g=>g[1]==='Confirmed').length+' of '+data.guests.length+' guests confirmed'};label.append(select);byId('replies').append(label)})
+}
+const tabs=[...document.querySelectorAll('[data-tab]')];function show(id){for(const b of tabs){byId(b.dataset.tab).hidden=b.dataset.tab!==id;b.setAttribute('aria-pressed',String(b.dataset.tab===id))}}for(const b of tabs)b.onclick=()=>show(b.dataset.tab);
+byId('actForm').onsubmit=e=>{e.preventDefault();const values=new FormData(e.target);const name=values.get('act').trim();if(!name)return;data.acts.push([values.get('time'),name]);save();render();e.target.reset()};
+let previews=[];function clearPhotos(){previews.forEach(url=>URL.revokeObjectURL(url));previews=[];byId('photos').replaceChildren()}
+byId('files').onchange=e=>{clearPhotos();for(const file of e.target.files){if(!file.type.startsWith('image/'))continue;const image=new Image();image.alt=file.name;image.src=URL.createObjectURL(file);previews.push(image.src);byId('photos').append(image)}};
+byId('reset').onclick=()=>{data=structuredClone(initial);save();clearPhotos();byId('files').value='';byId('actForm').reset();render();show('schedule')};render();show('schedule');
+</script>
+</body>
+</html>

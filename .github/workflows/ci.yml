@@ -1,0 +1,32 @@
+name: Step in Sync CI
+
+on:
+  push:
+    branches: [main, feat/*]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Node test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Python test dependencies
+        run: pip install pillow
+      - name: Syntax check Cloudflare and Vercel workers
+        run: |
+          node --check cloudflare/src/worker.js
+          node --check api/health.js
+          node --check api/workspace.js
+          node --check api/enquiries.js
+      - name: Run Node regression tests
+        run: npm run test:node
+      - name: Run Python gallery and MCP tests
+        run: python -m unittest discover -s tests -v

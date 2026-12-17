@@ -1,0 +1,2180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step in Sync · Operations &amp; Client Delivery Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --obsidian:#0a0a0b;
+  --obsidian-2:#141416;
+  --obsidian-3:#1c1c20;
+  --gold:#c8a96b;
+  --gold-bright:#e6c068;
+  --gold-dim:rgba(200,169,107,.14);
+  --gold-line:rgba(200,169,107,.32);
+  --canvas:#f6f5f2;
+  --surface:#ffffff;
+  --surface-soft:#faf9f6;
+  --ink:#111111;
+  --muted:#666666;
+  --line:#e6e2da;
+  --ok:#166534;
+  --ok-bg:#dcfce7;
+  --warn:#92400e;
+  --warn-bg:#fef3c7;
+  --bad:#991b1b;
+  --bad-bg:#fee2e2;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font:400 14.5px/1.55 var(--sans);
+  display:grid;
+  grid-template-columns:272px 1fr;
+  overflow:hidden;
+}
+
+/* Sidebar */
+aside{
+  background:var(--obsidian);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  border-right:1px solid var(--gold-line);
+  overflow-y:auto;
+}
+.brand-lockup{
+  padding:20px 20px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.brand-text small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.brand-text strong{display:block;font-family:var(--serif);font-size:22px;font-weight:400;line-height:1.1}
+.brand-text span{font-size:11px;color:rgba(255,255,255,.5)}
+
+.event-switcher{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.event-switcher label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.45);margin-bottom:6px;font-weight:600}
+.event-select-row{display:flex;gap:6px}
+.event-switcher select{
+  flex:1;min-width:0;background:var(--obsidian-2);color:#fff;border:1px solid var(--gold-line);
+  padding:8px 10px;font:500 13px var(--sans);border-radius:3px;cursor:pointer;
+}
+.btn-icon{
+  background:var(--obsidian-2);color:var(--gold);border:1px solid var(--gold-line);
+  width:34px;border-radius:3px;cursor:pointer;font:600 16px var(--sans);display:grid;place-items:center;
+}
+.btn-icon:hover{background:var(--gold);color:var(--obsidian)}
+
+.nav-group{padding:13px 12px 4px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.38);padding:0 10px 6px;font-weight:600}
+.nav-item{
+  width:100%;background:transparent;border:0;border-left:2px solid transparent;color:rgba(255,255,255,.72);
+  padding:9.5px 12px;text-align:left;cursor:pointer;font:500 13.5px var(--sans);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:2px;transition:all .15s;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item[aria-current="page"]{background:var(--gold-dim);border-left-color:var(--gold);color:#fff;font-weight:600}
+.nav-badge{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+.nav-item[aria-current="page"] .nav-badge{background:var(--gold);color:var(--obsidian);font-weight:700}
+
+.aside-foot{margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px}
+.status-dot{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:500}
+.status-dot i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+.status-dot.server i{background:#22c55e}
+
+/* Main Shell */
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative}
+header.topbar{
+  background:var(--surface);border-bottom:1px solid var(--line);padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;position:relative;z-index:20;
+}
+.crumb{display:flex;flex-direction:column}
+.crumb small{font-size:10.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.crumb strong{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.1}
+.top-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.search-wrap{position:relative}
+.search-box{position:relative;display:flex;align-items:center}
+.search-box input{
+  border:1px solid var(--line);background:var(--surface-soft);padding:8px 30px 8px 32px;
+  font:400 13px var(--sans);border-radius:3px;width:240px;color:var(--ink);
+}
+.search-box input:focus{outline:none;border-color:var(--gold);background:#fff}
+.search-box svg{position:absolute;left:10px;color:var(--muted);pointer-events:none}
+.search-kbd{position:absolute;right:8px;font-size:10px;color:var(--muted);border:1px solid var(--line);padding:1px 5px;border-radius:2px;pointer-events:none}
+#searchDropdown{
+  position:absolute;top:calc(100% + 6px);right:0;width:360px;max-height:380px;overflow-y:auto;
+  background:#fff;border:1px solid var(--gold);border-radius:3px;box-shadow:0 18px 44px rgba(10,10,11,.18);
+  z-index:45;display:none;
+}
+#searchDropdown.open{display:block}
+.sr-group{padding:8px 12px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);font-weight:700;background:#faf9f6;border-bottom:1px solid var(--line)}
+.sr-item{padding:9px 12px;border-bottom:1px solid #f0ede7;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.sr-item:hover{background:#fcfaf5}
+
+.btn{
+  font:500 13px var(--sans);padding:8px 15px;border-radius:2px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:all .15s;
+}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
+.btn.primary:hover{background:#232327}
+.btn.gold{background:var(--gold);color:var(--obsidian);border-color:var(--gold);font-weight:600}
+.btn.gold:hover{background:var(--gold-bright)}
+.btn.danger{color:var(--bad);border-color:#fca5a5;background:#fff}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.sm{padding:5px 10px;font-size:12px}
+
+main.stage{flex:1;overflow-y:auto;padding:24px 28px 56px}
+.container{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* Luxury Hero Strip */
+.event-banner{
+  background:var(--obsidian-2);color:#fff;padding:24px 28px;border:1px solid var(--gold-line);border-radius:4px;
+  display:grid;grid-template-columns:1.4fr auto auto;gap:24px;align-items:center;
+}
+.event-banner small{letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-size:11px;font-weight:600}
+.event-banner h2{font-family:var(--serif);font-size:36px;font-weight:400;margin:4px 0 6px;line-height:1.1}
+.event-banner h2 em{color:var(--gold);font-style:italic}
+.event-meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:rgba(255,255,255,.72)}
+.event-meta span strong{color:#fff;font-weight:500}
+.readiness-ring{display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(200,169,107,.24);border-radius:3px}
+.readiness-ring strong{display:block;font-family:var(--serif);font-size:24px;color:var(--gold);line-height:1}
+.readiness-ring span{font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.1em}
+
+/* KPI Grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:6px;position:relative;
+}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .15s}
+.kpi:hover::after{background:var(--gold)}
+.kpi label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:600}
+.kpi .val{font-family:var(--serif);font-size:34px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.bar{height:5px;background:#ece8e1;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar > i{display:block;height:100%;background:var(--gold)}
+
+/* Layouts & Cards */
+.split-2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.split-2 > *{min-width:0}
+.split-equal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.card-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-soft)}
+.card-head h3{font-family:var(--serif);font-size:21px;font-weight:400;margin:0}
+.card-body{padding:18px 20px}
+
+.empty-state{padding:36px 24px;text-align:center;color:var(--muted)}
+.empty-state h4{font-family:var(--serif);font-size:24px;color:var(--ink);margin:0 0 6px;font-weight:400}
+.empty-state p{margin:0 0 16px;font-size:13.5px}
+
+/* Alerts & Banners */
+.alert-list{display:flex;flex-direction:column;gap:10px}
+.alert-item{
+  padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:3px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;cursor:pointer;
+}
+.alert-item:hover{background:var(--surface-soft)}
+.alert-item.bad{border-left-color:#dc2626}
+.alert-item.warn{border-left-color:#d97706}
+.alert-item strong{display:block;font-size:13px;font-weight:600}
+.alert-item span{font-size:12px;color:var(--muted)}
+
+.collision-banner{
+  background:var(--bad-bg);border:1px solid #fca5a5;border-left:4px solid #dc2626;
+  color:#7f1d1d;padding:12px 18px;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+
+/* Tables */
+.table-tools{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.tabs-inline{display:flex;gap:6px;flex-wrap:wrap}
+.tab-pill{padding:5px 12px;border:1px solid var(--line);background:#fff;color:var(--muted);font:500 12.5px var(--sans);border-radius:2px;cursor:pointer}
+.tab-pill[aria-pressed="true"]{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
+.scroll-x{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-soft);font-weight:600;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #f0ede7;font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#fcfbf9}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:2px;font-size:11.5px;font-weight:600;white-space:nowrap;border:0;font-family:var(--sans)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.neutral{background:#f1efe9;color:#444}
+button.badge{cursor:pointer}
+button.badge:hover{filter:brightness(.95)}
+
+/* Charts */
+.bar-chart{display:flex;flex-direction:column;gap:11px}
+.bc-row{display:grid;grid-template-columns:135px 1fr 88px;gap:12px;align-items:center;font-size:13px}
+.bc-track{height:10px;background:#efece6;border-radius:2px;overflow:hidden;position:relative}
+.bc-fill{height:100%;background:var(--obsidian);border-radius:2px}
+.bc-fill.gold{background:var(--gold)}
+.donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donut-legend{display:grid;gap:8px;flex:1;min-width:170px}
+.legend-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.legend-row i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:8px}
+
+/* Gallery Dropzone & Batch Report */
+.dropzone{border:1.5px dashed var(--gold);background:#fcfaf5;padding:24px 20px;text-align:center;border-radius:4px;cursor:pointer;transition:background .15s}
+.dropzone:hover,.dropzone.drag{background:#f7f1e3}
+.dropzone h4{font-family:var(--serif);font-size:24px;margin:0 0 4px;font-weight:400}
+.dropzone p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.batch-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.photo-tile{border:1px solid var(--line);background:#fff;border-radius:3px;overflow:hidden;display:flex;flex-direction:column}
+.photo-tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in;background:#111}
+.photo-tile .meta{padding:8px 10px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.photo-tile .meta span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:500}
+.photo-tile .meta span:last-child{white-space:nowrap}
+
+/* 360 Viewport */
+.replay-stage{position:relative;background:#0a0a0b;border:1px solid var(--gold-line);border-radius:4px;height:460px;overflow:hidden}
+#replayCanvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#replayCanvas:active{cursor:grabbing}
+.replay-hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.replay-hud > div{pointer-events:auto;background:rgba(10,10,11,.84);color:#fff;border:1px solid var(--gold-line);padding:8px 14px;font-size:12.5px;backdrop-filter:blur(6px)}
+.replay-bar{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+/* Modal / Drawer */
+dialog{border:1px solid var(--gold-line);border-radius:4px;padding:0;max-width:520px;width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,11,.62);backdrop-filter:blur(3px)}
+.modal-head{background:var(--obsidian);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--gold-line)}
+.modal-head h3{font-family:var(--serif);font-size:24px;font-weight:400;margin:0}
+.modal-body{padding:20px;display:grid;gap:13px}
+.field{display:grid;gap:5px}
+.field label{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{padding:9px 11px;border:1px solid var(--line);border-radius:3px;font:400 14px var(--sans);width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--surface-soft)}
+
+/* Toast & Lightbox */
+#toast{
+  position:fixed;bottom:20px;right:24px;background:var(--obsidian);color:#fff;border:1px solid var(--gold);
+  padding:11px 18px;border-radius:3px;font-size:13px;box-shadow:0 12px 28px rgba(0,0,0,.25);
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s;z-index:50;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+#lightbox{position:fixed;inset:0;background:rgba(10,10,11,.94);display:none;align-items:center;justify-content:center;padding:24px;z-index:60}
+#lightbox[data-open="true"]{display:flex}
+#lightbox img{max-width:92vw;max-height:88vh;border:1px solid var(--gold-line)}
+
+.mobile-menu-btn{display:none}
+@media print{
+  aside,header.topbar,.table-tools,.no-print,.collision-banner{display:none!important}
+  body{display:block;overflow:visible;background:#fff}
+  .shell,main.stage{height:auto;overflow:visible;padding:0}
+  body.hide-pickup-print .pickup-col{display:none}
+}
+@media(max-width:1040px){
+  body{grid-template-columns:1fr;overflow:auto}
+  aside{position:fixed;left:-290px;top:0;bottom:0;width:272px;z-index:40;transition:left .2s}
+  aside.open{left:0}
+  .shell{height:auto;overflow:visible}
+  .mobile-menu-btn{display:inline-flex}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .split-2,.split-equal{grid-template-columns:1fr}
+  .event-banner{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:1fr}
+  .search-wrap{display:none}
+  header.topbar{padding:12px 16px}
+  main.stage{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand-lockup">
+    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" stroke="#c8a96b" stroke-width="1"/>
+      <text x="8" y="27" fill="#c8a96b" font-family="Georgia, serif" font-size="20" font-style="italic">SS</text>
+      <path d="M31 7 L32.2 10 L35 11 L32.2 12 L31 15 L29.8 12 L27 11 L29.8 10 Z" fill="#e6c068"/>
+    </svg>
+    <div class="brand-text">
+      <small>Mumbai · Agency OS</small>
+      <strong>Step in Sync</strong>
+      <span>app.stepinsync.com</span>
+    </div>
+  </div>
+
+  <div class="event-switcher">
+    <label for="eventPicker">Active Celebration</label>
+    <div class="event-select-row">
+      <select id="eventPicker"></select>
+      <button type="button" class="btn-icon" id="newEventBtn" title="Create new wedding or event">+</button>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Command</div>
+    <button class="nav-item" data-route="overview" aria-current="page">
+      <span>Executive Overview</span>
+      <span class="nav-badge" id="nb-alerts">0</span>
+    </button>
+    <button class="nav-item" data-route="enquiries">
+      <span>Leads &amp; Attribution</span>
+      <span class="nav-badge" id="nb-leads">0</span>
+    </button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Event Operations</div>
+    <button class="nav-item" data-route="sangeet">
+      <span>Sangeet &amp; Run of Show</span>
+      <span class="nav-badge" id="nb-cues">0</span>
+    </button>
+    <button class="nav-item" data-route="guests">
+      <span>Guests &amp; Hospitality</span>
+      <span class="nav-badge" id="nb-guests">0</span>
+    </button>
+    <button class="nav-item" data-route="vendors">
+      <span>Vendors &amp; Financials</span>
+      <span class="nav-badge" id="nb-vendors">0</span>
+    </button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Client Delivery</div>
+    <button class="nav-item" data-route="gallery">
+      <span>Private Photo Vault</span>
+      <span class="nav-badge" id="nb-photos">0</span>
+    </button>
+    <button class="nav-item" data-route="replay">
+      <span>360° Spatial Replay</span>
+      <span class="nav-badge">Pilot</span>
+    </button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Platform</div>
+    <button class="nav-item" data-route="settings">
+      <span>Brand &amp; White-Label</span>
+    </button>
+  </div>
+
+  <div class="aside-foot">
+    <div class="status-dot" id="backendStatus"><i></i><span>Auto-Saved on This Device</span></div>
+    <div>03-A2 RNA Broadway Ave · Mumbai</div>
+  </div>
+</aside>
+
+<div class="shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button type="button" class="btn sm mobile-menu-btn" id="menuToggle">Menu</button>
+      <div class="crumb">
+        <small id="crumbOrg">Step in Sync · Internal Production</small>
+        <strong id="crumbTitle">Executive Overview</strong>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" type="search" placeholder="Search guests, cues, vendors…" autocomplete="off">
+          <span class="search-kbd">/</span>
+        </div>
+        <div id="searchDropdown" role="listbox" aria-label="Search results"></div>
+      </div>
+      <a class="btn sm" href="showcase.html" target="_blank" rel="noopener">Showcase ↗</a>
+      <a class="btn sm" id="clientPortalBtn" href="client.html" target="_blank" rel="noopener">Client View ↗</a>
+      <a class="btn sm" href="https://stepinsync.in/" target="_blank" rel="noopener">Website ↗</a>
+      <button type="button" class="btn gold sm" id="primaryActionBtn">+ Add Record</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="container" id="viewRoot"></div>
+  </main>
+</div>
+
+<dialog id="modal">
+  <div class="modal-head">
+    <h3 id="modalTitle">Edit Record</h3>
+    <button type="button" class="btn sm" id="modalClose" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25)">✕</button>
+  </div>
+  <form id="modalForm">
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="modalCancel">Cancel</button>
+      <button type="submit" class="btn gold">Save Record</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="videoModal">
+  <div class="modal-head">
+    <h3 id="videoModalTitle">Practice Video</h3>
+    <button type="button" class="btn sm" onclick="closeVideoModal()" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25)">✕</button>
+  </div>
+  <div class="modal-body" id="videoModalBody"></div>
+</dialog>
+
+<div id="lightbox"><img alt="Wedding preview"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const STORAGE_KEY = 'step-in-sync.platform.v2';
+const ENQ_KEY = 'step-in-sync.enquiries.v1';
+
+const studioKey = location.hash.slice(1) || sessionStorage.getItem('studio-key') || '';
+if (studioKey && studioKey.length > 16) {
+  sessionStorage.setItem('studio-key', studioKey);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
+let serverConnected = false;
+let serverAlbums = {};
+let serverShares = [];
+let serverBlobCache = {};
+
+const SEED_DATA = {
+  activeEventId: 'evt-aarav-meera',
+  orgName: 'Step in Sync (Mumbai)',
+  orgTagline: 'Your Complete Event Partner',
+  orgWhatsapp: '+91 98676 41693',
+  justDialMonthlySpend: 18000,
+  unitEcon: { photos: 1000, avgKb: 280, supportMins: 25, hourlyRate: 600, price: 299 },
+  events: [
+    {
+      id: 'evt-aarav-meera',
+      name: 'Aarav & Meera',
+      subtitle: 'Taj Lands End, Bandra · Sangeet & Wedding',
+      date: '2026-12-20',
+      venue: 'Taj Lands End, Mumbai',
+      tier: 'Planner Pro',
+      lead: 'Rohan Malhotra',
+      sangeetConfig: { start: '19:30', acts: 6, length: 4, gap: 2 },
+      cues: [
+        { id: 'c1', time: '19:30', title: 'Welcome Family Medley', track: 'Kala Chashma (Edited 4m)', performers: 'Bride Cousins (12)', lead: 'Rohan', status: 'Rehearsed', visibleToClient: true, choreoNote: 'Enter from left arch on beat 1; hold ending pose 4 counts.', videoName: 'Choreography Guide (Beat Count)', videoId: '' },
+        { id: 'c2', time: '19:36', title: 'Parents Waltz Tribute', track: 'Tere Bina Acoustic', performers: 'Parents (4)', lead: 'Ananya', status: 'Rehearsed', visibleToClient: true, choreoNote: 'Soft warm spotlight; gentle turn at chorus.', videoName: 'Choreography Guide (Beat Count)', videoId: '' },
+        { id: 'c3', time: '19:42', title: 'Groom Squad Flashmob', track: 'Gallan Goodiyaan Mix', performers: 'Groom Friends (9)', lead: 'Rohan', status: 'Needs Cue', visibleToClient: true, choreoNote: 'High-energy circle formation at bridge.', videoName: '', videoId: '' },
+        { id: 'c4', time: '19:48', title: 'Bride Solo Entry', track: 'Din Shagna Da Live', performers: 'Meera + 4 Dancers', lead: 'Ananya', status: 'Rehearsed', visibleToClient: true, choreoNote: 'Slow veil walk; cue confetti on chorus drop.', videoName: 'Choreography Guide (Beat Count)', videoId: '' },
+        { id: 'c5', time: '19:54', title: 'Aarav & Meera Finale', track: 'Kesariya Orchestral', performers: 'Couple + Full Cast', lead: 'Rohan', status: 'Ready', visibleToClient: true, choreoNote: 'Full family joins center stage for final 45 seconds.', videoName: 'Choreography Guide (Beat Count)', videoId: '' }
+      ],
+      clientRequests: [
+        { id: 'cr1', from: 'Meera (Bride)', actId: 'c4', actTitle: 'Bride Solo Entry', type: 'Song Change', note: 'Can we swap Din Shagna Da for Ranjha Acoustic for the first 90 seconds?', videoName: '', videoId: '', status: 'Pending', createdAt: 'Today' }
+      ],
+      rehearsals: [
+        { id: 'r1', group: 'Bride Cousins (12)', date: '2026-12-12', time: '18:00', song: 'Kala Chashma (Edited 4m)', coordinator: 'Ananya', status: 'Scheduled' },
+        { id: 'r2', group: 'Groom Squad (9)', date: '2026-12-13', time: '19:30', song: 'Gallan Goodiyaan Mix', coordinator: 'Rohan', status: 'Confirmed' }
+      ],
+      tasks: [
+        { id: 't1', title: 'Confirm stage LED cues & wireless mic frequencies', owner: 'Rohan', due: '2026-12-17', status: 'In progress' },
+        { id: 't2', title: 'Print banquet seating cards (pickup details hidden)', owner: 'Meera', due: '2026-12-18', status: 'Done' },
+        { id: 't3', title: 'Resolve Suite 402 duplicate household allocation', owner: 'Ananya', due: '2026-12-16', status: 'Open' }
+      ],
+      guests: [
+        { id: 'g1', household: 'Kapoor Family (Mumbai)', confirmed: 8, veg: 6, room: 'Suite 402 · Table 1', pickup: 'Bandra Home · 16:00', rsvp: 'Confirmed' },
+        { id: 'g2', household: 'Mehta Household (Delhi)', confirmed: 5, veg: 5, room: 'Room 315 · Table 2', pickup: 'BOM T2 AI-612 · 14:30', rsvp: 'Confirmed' },
+        { id: 'g3', household: 'Desai Family (Pune)', confirmed: 4, veg: 2, room: 'Room 318 · Table 3', pickup: 'Expressway Sedan', rsvp: 'Confirmed' },
+        { id: 'g4', household: 'Singhania Family (London)', confirmed: 6, veg: 4, room: 'Suite 402 · Table 4', pickup: 'BOM T2 BA-139 · 11:15', rsvp: 'Confirmed' },
+        { id: 'g5', household: 'Joshi Relatives', confirmed: 3, veg: 3, room: 'Room 209 · Table 5', pickup: 'Self Drive', rsvp: 'Awaiting' }
+      ],
+      vendors: [
+        { id: 'v1', name: 'Taj Lands End Banquets', category: 'Venue & Catering', planned: 850000, agreed: 850000, paid: 550000 },
+        { id: 'v2', name: 'Riya Floral & Mandap Studio', category: 'Decor & Production', planned: 320000, agreed: 345000, paid: 175000 },
+        { id: 'v3', name: 'DJ Vikram & Line Array Audio', category: 'Sound & Lighting', planned: 140000, agreed: 140000, paid: 70000 },
+        { id: 'v4', name: 'Studio Raj Photography', category: 'Photo & Cinema', planned: 210000, agreed: 210000, paid: 105000 },
+        { id: 'v5', name: 'Step in Sync Choreography', category: 'Creative Direction', planned: 185000, agreed: 185000, paid: 185000 }
+      ],
+      collections: [
+        { id: 'col-sangeet', name: 'Family Sangeet', cap: 1000 },
+        { id: 'col-haldi', name: 'Haldi Morning', cap: 1000 }
+      ],
+      shares: [
+        { token: 'sis_demo_90d_aarav', album: 'Family Sangeet', until: Date.now() + 90*86400*1000, revoked: false }
+      ]
+    },
+    {
+      id: 'evt-rohan-zara',
+      name: 'Rohan & Zara',
+      subtitle: 'Four Seasons Worli · Sunset Cocktail & Reception',
+      date: '2027-01-18',
+      venue: 'Four Seasons, Worli',
+      tier: 'Guest Experience',
+      lead: 'Ananya Deshmukh',
+      sangeetConfig: { start: '20:00', acts: 4, length: 5, gap: 2 },
+      cues: [
+        { id: 'rz1', time: '20:00', title: 'Couple Entrance & Toast', track: 'Lover String Quartet', performers: 'Rohan & Zara', lead: 'Ananya', status: 'Ready' },
+        { id: 'rz2', time: '20:07', title: 'Bridesmaids Contemporary', track: 'Raabta Mashup', performers: '6 Bridesmaids', lead: 'Ananya', status: 'Needs Cue' }
+      ],
+      rehearsals: [{ id: 'rzr1', group: 'Bridesmaids', date: '2027-01-10', time: '17:00', song: 'Raabta Mashup', coordinator: 'Ananya', status: 'Scheduled' }],
+      tasks: [{ id: 'rzt1', title: 'Finalize rooftop champagne tower placement', owner: 'Ananya', due: '2027-01-15', status: 'Open' }],
+      guests: [
+        { id: 'rzg1', household: 'Merchant Family', confirmed: 10, veg: 4, room: 'Presidential Wing · T1', pickup: 'Chauffeur Fleet 1', rsvp: 'Confirmed' },
+        { id: 'rzg2', household: 'Khan Family', confirmed: 7, veg: 1, room: 'Room 902 · T2', pickup: 'Self Arrival', rsvp: 'Confirmed' }
+      ],
+      vendors: [
+        { id: 'rzv1', name: 'Four Seasons Rooftop', category: 'Venue & Bar', planned: 640000, agreed: 640000, paid: 320000 },
+        { id: 'rzv2', name: 'Karan Mehta Films', category: 'Photography', planned: 180000, agreed: 180000, paid: 90000 }
+      ],
+      collections: [{ id: 'col-cocktail', name: 'Worli Cocktail', cap: 1000 }],
+      shares: []
+    },
+    {
+      id: 'evt-jio-gala',
+      name: 'Apex Fintech Annual Gala',
+      subtitle: 'Jio World Convention Centre · Corporate Choreography',
+      date: '2027-02-06',
+      venue: 'Jio World Centre, BKC',
+      tier: 'Planner Pro',
+      lead: 'Rohan Malhotra',
+      sangeetConfig: { start: '18:30', acts: 3, length: 6, gap: 4 },
+      cues: [{ id: 'jg1', time: '18:30', title: 'LED Tron Opening Act', track: 'CyberPulse 128BPM', performers: '14 Pro Dancers', lead: 'Rohan', status: 'Rehearsed' }],
+      rehearsals: [],
+      tasks: [],
+      guests: [{ id: 'jgg1', household: 'Executive Leadership Table', confirmed: 12, veg: 6, room: 'VIP Lounge A', pickup: 'BKC Valet', rsvp: 'Confirmed' }],
+      vendors: [{ id: 'jgv1', name: 'StageCraft AV Mumbai', category: 'LED & Projection', planned: 420000, agreed: 410000, paid: 205000 }],
+      collections: [{ id: 'col-gala', name: 'Keynote & Act Highlights', cap: 1000 }],
+      shares: []
+    }
+  ],
+  enquiries: [
+    { id: 'e1', client: 'Aarav & Meera', phone: '+91 98201 44120', date: '2026-12-20', source: 'Referral: studio_raj', campaign: 'winter_sangeet', pkg: 'Planner Pro', stage: 'Booked', quote: 350000, booking: 350000, consent: 'Granted' },
+    { id: 'e2', client: 'Rohan & Zara', phone: '+91 98190 77312', date: '2027-01-18', source: 'Website planner', campaign: 'sangeet_calc_bio', pkg: 'Guest Experience', stage: 'Booked', quote: 185000, booking: 185000, consent: 'Granted' },
+    { id: 'e3', client: 'Devika & Siddharth', phone: '+91 98204 51092', date: '2027-02-21', source: 'Referral: studio_raj', campaign: 'partner_qr', pkg: 'Planner Pro', stage: 'Quoted', quote: 320000, booking: 0, consent: 'Granted' },
+    { id: 'e4', client: 'Neha & Arjun', phone: '+91 99200 18344', date: '2027-03-11', source: 'Instagram', campaign: 'reels_choreo', pkg: 'Gallery', stage: 'Qualified', quote: 299, booking: 0, consent: 'Granted' },
+    { id: 'e5', client: 'Malhotra Anniversary', phone: '+91 98671 22901', date: '2027-01-29', source: 'Just Dial', campaign: 'jd_mumbai', pkg: 'Planner Pro', stage: 'Enquiry', quote: 210000, booking: 0, consent: 'Granted' }
+  ]
+};
+
+let state = loadState();
+let currentRoute = 'overview';
+let sangeetSubTab = 'cues';
+let searchTerm = '';
+let enquiryStageFilter = 'All';
+let hidePickupPrint = true;
+let activeCollectionName = '';
+let lastBatchReport = null;
+let galleryPreviewPhotos = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.events) && parsed.events.length) {
+        if (!parsed.unitEcon) parsed.unitEcon = structuredClone(SEED_DATA.unitEcon);
+        if (!parsed.orgTagline) parsed.orgTagline = SEED_DATA.orgTagline;
+        if (!parsed.orgWhatsapp) parsed.orgWhatsapp = SEED_DATA.orgWhatsapp;
+        for (const ev of parsed.events) {
+          if (!Array.isArray(ev.rehearsals)) ev.rehearsals = [];
+          if (!Array.isArray(ev.tasks)) ev.tasks = [];
+          if (!Array.isArray(ev.clientRequests)) ev.clientRequests = [];
+          if (!Array.isArray(ev.collections) || !ev.collections.length) ev.collections = [{ id: 'col-' + ev.id, name: 'Main Gallery', cap: 1000 }];
+          for (const c of (ev.cues || [])) {
+            if (typeof c.visibleToClient !== 'boolean') c.visibleToClient = true;
+            if (!c.choreoNote) c.choreoNote = '';
+          }
+        }
+        mergeExternalEnquiries(parsed);
+        return parsed;
+      }
+    }
+  } catch {}
+  const fresh = structuredClone(SEED_DATA);
+  mergeExternalEnquiries(fresh);
+  return fresh;
+}
+
+function mergeExternalEnquiries(target) {
+  try {
+    const ext = JSON.parse(localStorage.getItem(ENQ_KEY) || '[]');
+    if (!Array.isArray(ext)) return;
+    for (const item of ext) {
+      const key = `${(item.phone||'').toLowerCase()}|${item.eventDate||''}`;
+      const exists = target.enquiries.find(e => `${e.phone.toLowerCase()}|${e.date}` === key || e.client.toLowerCase() === (item.client||'').toLowerCase());
+      if (!exists && item.client) {
+        target.enquiries.unshift({
+          id: 'ext_' + Math.random().toString(36).slice(2, 8),
+          client: item.client, phone: item.phone || '', date: item.eventDate || '',
+          source: item.ref ? `Referral: ${item.ref}` : (item.source === 'instagram' ? 'Instagram' : 'Website planner'),
+          campaign: item.campaign || 'direct', pkg: item.package || 'Gallery',
+          stage: item.bookingStatus || 'Enquiry', quote: 0, booking: 0, consent: item.consent || 'Granted'
+        });
+      }
+    }
+  } catch {}
+}
+
+function saveState(msg) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  if (typeof remoteWorkspaceAvailable !== 'undefined' && remoteWorkspaceAvailable) {
+    fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+  }
+  if (msg) toast(msg);
+  renderChrome();
+}
+
+let remoteWorkspaceAvailable = false;
+async function hydrateRemoteWorkspace() {
+  if (location.protocol === 'file:') return;
+  try {
+    const r = await fetch('/api/workspace');
+    if (!r.ok) return;
+    const ct = r.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) return;
+    remoteWorkspaceAvailable = true;
+    const data = await r.json();
+    if (data && data.exists && data.payload && Array.isArray(data.payload.events)) {
+      state = data.payload;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      render();
+    } else {
+      fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+    }
+  } catch {}
+}
+
+function activeEvent() {
+  return state.events.find(e => e.id === state.activeEventId) || state.events[0];
+}
+
+function fmtINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+function esc(str) { return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+function normalizeRoomKey(roomStr) { return (roomStr || '').split(/[·,|/]/)[0].trim().toLowerCase(); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// Live Backend Studio Probe & Sync
+async function syncBackendStudio() {
+  if (!studioKey) return false;
+  try {
+    const resp = await fetch('/admin/list', { headers: { Authorization: 'Bearer ' + studioKey } });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    serverConnected = true;
+    serverAlbums = data.photos || {};
+    serverShares = data.shares || [];
+    const foot = document.getElementById('backendStatus');
+    foot.className = 'status-dot server';
+    foot.innerHTML = '<i></i><span>Private Studio Synced</span>';
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchAdminPhotoBlobUrl(photoId) {
+  if (serverBlobCache[photoId]) return serverBlobCache[photoId];
+  const resp = await fetch(`/admin/photo/${photoId}`, { headers: { Authorization: 'Bearer ' + studioKey } });
+  if (!resp.ok) return '';
+  const url = URL.createObjectURL(await resp.blob());
+  serverBlobCache[photoId] = url;
+  return url;
+}
+
+// IndexedDB for Browser Vault & Practice Videos
+function openVaultDB() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('Storage unavailable'));
+    const req = indexedDB.open('step-in-sync-vault-v1', 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePracticeVideo(videoId, file) {
+  const db = await openVaultDB();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('videos', 'readwrite');
+    tx.objectStore('videos').put({ id: videoId, name: file.name, type: file.type, blob: file, savedAt: Date.now() });
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function loadPracticeVideo(videoId) {
+  if (!videoId) return null;
+  const db = await openVaultDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('videos', 'readonly');
+    const req = tx.objectStore('videos').get(videoId);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function loadVaultPhotos() {
+  await syncBackendStudio();
+  try {
+    const db = await openVaultDB();
+    const all = await new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', 'readonly');
+      const req = tx.objectStore('photos').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    galleryPreviewPhotos = {};
+    for (const p of all) {
+      if (!galleryPreviewPhotos[p.eventId]) galleryPreviewPhotos[p.eventId] = [];
+      galleryPreviewPhotos[p.eventId].push(p);
+    }
+    const evt = activeEvent();
+    if (!serverConnected && (!galleryPreviewPhotos[evt.id] || !galleryPreviewPhotos[evt.id].length)) {
+      await seedDefaultEventPhotos(evt);
+    }
+    render();
+  } catch {}
+}
+
+async function seedDefaultEventPhotos(evt) {
+  const presets = [
+    { name: 'Sangeet_Stage_Entry.jpg', title: 'Sangeet Stage Entrance', c1: '#1a1410', c2: '#c8a96b' },
+    { name: 'Couple_Spotlight_FirstDance.jpg', title: 'First Dance Spotlight', c1: '#23171d', c2: '#b38866' },
+    { name: 'Family_Finale_Toast.jpg', title: 'Family Finale Celebration', c1: '#121a24', c2: '#ddbb95' }
+  ];
+  const db = await openVaultDB();
+  galleryPreviewPhotos[evt.id] = [];
+  for (let i = 0; i < presets.length; i++) {
+    const p = presets[i];
+    const c = document.createElement('canvas');
+    c.width = 640; c.height = 480;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 640, 480);
+    g.addColorStop(0, p.c1); g.addColorStop(1, p.c2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 480);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 592, 432);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'italic 34px Georgia, serif';
+    ctx.fillText(evt.name, 48, 220);
+    ctx.fillStyle = '#e6c068'; ctx.font = '600 14px sans-serif';
+    ctx.fillText('STEP IN SYNC · ' + p.title.toUpperCase(), 48, 258);
+    const dataUrl = c.toDataURL('image/jpeg', 0.85);
+    const rec = { id: `${evt.id}-seed-${i}`, eventId: evt.id, album: evt.collections[0]?.name || 'Highlights', name: p.name, hash: `seed-${evt.id}-${i}`, dataUrl, createdAt: Date.now() + i };
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').put(rec);
+    galleryPreviewPhotos[evt.id].push(rec);
+  }
+}
+
+function getRoomCollisions(evt) {
+  const map = {};
+  for (const g of evt.guests) {
+    const k = normalizeRoomKey(g.room);
+    if (!k) continue;
+    if (!map[k]) map[k] = [];
+    map[k].push(g.household);
+  }
+  return Object.entries(map).filter(([, list]) => list.length > 1);
+}
+
+function getEventAlerts(evt) {
+  const alerts = [];
+  for (const [room, list] of getRoomCollisions(evt)) {
+    alerts.push({ level: 'bad', route: 'guests', title: `Room / Table Collision: ${room}`, desc: `Assigned to both ${list.join(' and ')}` });
+  }
+  const unpaidVendors = evt.vendors.filter(v => v.agreed > v.paid);
+  if (unpaidVendors.length) {
+    const due = unpaidVendors.reduce((s, v) => s + (v.agreed - v.paid), 0);
+    alerts.push({ level: 'warn', route: 'vendors', title: `${unpaidVendors.length} Vendor Balances Pending`, desc: `${fmtINR(due)} remaining across agreed contracts` });
+  }
+  const pendingCues = evt.cues.filter(c => c.status === 'Needs Cue');
+  if (pendingCues.length) {
+    alerts.push({ level: 'warn', route: 'sangeet', title: `${pendingCues.length} Sangeet Cue Needs Confirmation`, desc: pendingCues.map(c => c.title).join(', ') });
+  }
+  const openTasks = evt.tasks.filter(t => t.status !== 'Done');
+  if (openTasks.length) {
+    alerts.push({ level: 'warn', route: 'sangeet', subTab: 'tasks', title: `${openTasks.length} Production Task Open`, desc: openTasks[0].title });
+  }
+  return alerts;
+}
+
+function computeReadiness(evt) {
+  let score = 40;
+  if (evt.guests.length > 0) score += 15;
+  if (getRoomCollisions(evt).length === 0 && evt.guests.length > 0) score += 15;
+  if (evt.cues.length > 0 && evt.cues.every(c => c.status !== 'Needs Cue')) score += 15;
+  if (evt.shares.some(s => !s.revoked) || serverShares.length > 0) score += 15;
+  return Math.min(100, score);
+}
+
+function makePlan(startStr, acts, length, gap) {
+  const [h, m] = (startStr || '19:00').split(':').map(Number);
+  const startMin = (h || 0) * 60 + (m || 0);
+  const fmt = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0') + (min >= 1440 ? ' (day +' + Math.floor(min / 1440) + ')' : '');
+  const total = acts * length + Math.max(0, acts - 1) * gap;
+  return { total, end: fmt(startMin + total), rows: Array.from({ length: acts }, (_, i) => ({ time: fmt(startMin + i * (length + gap)), label: 'Act ' + (i + 1) })) };
+}
+
+function buildDonutSVG(paid, due) {
+  const total = Math.max(1, paid + due);
+  const paidFrac = paid / total;
+  const r = 42, c = 2 * Math.PI * r;
+  const dashPaid = (paidFrac * c).toFixed(1);
+  return `
+    <svg width="112" height="112" viewBox="0 0 112 112" aria-label="Budget paid vs pending">
+      <circle cx="56" cy="56" r="${r}" fill="none" stroke="#ebe6dc" stroke-width="14"/>
+      <circle cx="56" cy="56" r="${r}" fill="none" stroke="#c8a96b" stroke-width="14"
+        stroke-dasharray="${dashPaid} ${c.toFixed(1)}" transform="rotate(-90 56 56)"/>
+      <text x="56" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#111">${Math.round(paidFrac*100)}%</text>
+      <text x="56" y="70" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#666">PAID</text>
+    </svg>
+  `;
+}
+
+function renderSearchDropdown() {
+  const dd = document.getElementById('searchDropdown');
+  const q = searchTerm.trim().toLowerCase();
+  if (!q) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
+  const evt = activeEvent();
+  const sections = [
+    { label: 'Guests & Hospitality', route: 'guests', items: evt.guests.filter(g => `${g.household} ${g.room} ${g.pickup}`.toLowerCase().includes(q)).map(g => ({ title: g.household, meta: g.room || g.rsvp })) },
+    { label: 'Stage Cues', route: 'sangeet', items: evt.cues.filter(c => `${c.title} ${c.track} ${c.performers}`.toLowerCase().includes(q)).map(c => ({ title: c.title, meta: c.time })) },
+    { label: 'Vendors', route: 'vendors', items: evt.vendors.filter(v => `${v.name} ${v.category}`.toLowerCase().includes(q)).map(v => ({ title: v.name, meta: fmtINR(v.agreed) })) },
+    { label: 'Leads & Enquiries', route: 'enquiries', items: state.enquiries.filter(e => `${e.client} ${e.source} ${e.pkg}`.toLowerCase().includes(q)).map(e => ({ title: e.client, meta: e.source })) }
+  ].filter(s => s.items.length > 0);
+
+  if (!sections.length) {
+    dd.innerHTML = `<div style="padding:14px;font-size:13px;color:var(--muted)">No matching records for "${esc(searchTerm)}"</div>`;
+  } else {
+    dd.innerHTML = sections.map(s => `
+      <div class="sr-group">${esc(s.label)}</div>
+      ${s.items.slice(0, 4).map(it => `<div class="sr-item" onclick="navigate('${s.route}');document.getElementById('searchDropdown').classList.remove('open')"><strong>${esc(it.title)}</strong><span style="color:var(--muted)">${esc(it.meta)}</span></div>`).join('')}
+    `).join('');
+  }
+  dd.classList.add('open');
+}
+
+function renderChrome() {
+  const evt = activeEvent();
+  const picker = document.getElementById('eventPicker');
+  picker.replaceChildren();
+  for (const e of state.events) {
+    const opt = new Option(e.name, e.id);
+    opt.selected = e.id === evt.id;
+    picker.add(opt);
+  }
+
+  const alerts = getEventAlerts(evt);
+  const localPhotos = galleryPreviewPhotos[evt.id] || [];
+  const serverCount = serverConnected ? Object.values(serverAlbums).reduce((s, arr) => s + arr.length, 0) : 0;
+  document.getElementById('nb-alerts').textContent = alerts.length;
+  document.getElementById('nb-leads').textContent = state.enquiries.length;
+  document.getElementById('nb-cues').textContent = evt.cues.length;
+  document.getElementById('nb-guests').textContent = evt.guests.reduce((s, g) => s + Number(g.confirmed || 0), 0);
+  document.getElementById('nb-vendors').textContent = evt.vendors.length;
+  document.getElementById('nb-photos').textContent = serverConnected ? serverCount : localPhotos.length;
+
+  const titles = {
+    overview: 'Executive Overview',
+    enquiries: 'Leads & Partner Attribution',
+    sangeet: 'Sangeet & Run of Show',
+    guests: 'Guests & Hospitality',
+    vendors: 'Vendors & Financials',
+    gallery: 'Private Photo Vault',
+    replay: '360° Spatial Replay',
+    settings: 'Brand & White-Label'
+  };
+  const brandStrong = document.querySelector('.brand-text strong');
+  if (brandStrong) brandStrong.textContent = state.orgName.split('(')[0].trim() || 'Step in Sync';
+  const clientBtn = document.getElementById('clientPortalBtn');
+  if (clientBtn) clientBtn.href = `client.html?event=${encodeURIComponent(evt.id)}`;
+  document.getElementById('crumbOrg').textContent = `${state.orgName} · ${evt.name}`;
+  document.getElementById('crumbTitle').textContent = titles[currentRoute] || 'Workspace';
+
+  for (const b of document.querySelectorAll('.nav-item')) {
+    b.setAttribute('aria-current', b.dataset.route === currentRoute ? 'page' : 'false');
+  }
+}
+
+function render() {
+  renderChrome();
+  const evt = activeEvent();
+  const root = document.getElementById('viewRoot');
+  const q = searchTerm.trim().toLowerCase();
+
+  if (currentRoute === 'overview') {
+    const confirmed = evt.guests.reduce((s, g) => s + Number(g.confirmed), 0);
+    const veg = evt.guests.reduce((s, g) => s + Number(g.veg), 0);
+    const agreed = evt.vendors.reduce((s, v) => s + Number(v.agreed), 0);
+    const paid = evt.vendors.reduce((s, v) => s + Number(v.paid), 0);
+    const planned = evt.vendors.reduce((s, v) => s + Number(v.planned), 0);
+    const paidPct = agreed ? Math.round((paid / agreed) * 100) : 0;
+    const plan = makePlan(evt.sangeetConfig.start, evt.sangeetConfig.acts, evt.sangeetConfig.length, evt.sangeetConfig.gap);
+    const photos = galleryPreviewPhotos[evt.id] || [];
+    const alerts = getEventAlerts(evt);
+    const readiness = computeReadiness(evt);
+
+    const sources = {};
+    for (const enq of state.enquiries) {
+      const k = enq.source.startsWith('Referral:') ? 'Partner Referrals' : enq.source;
+      sources[k] = (sources[k] || 0) + (enq.booking || enq.quote || 0);
+    }
+    const maxSource = Math.max(1, ...Object.values(sources));
+
+    root.innerHTML = `
+      <div class="event-banner">
+        <div>
+          <small>${esc(evt.tier)} · Active Production</small>
+          <h2>${esc(evt.name.split('&')[0].trim())}${evt.name.includes('&') ? ' <em>&amp; ' + esc(evt.name.split('&').slice(1).join('&').trim()) + '</em>' : ''}</h2>
+          <div class="event-meta">
+            <span>Venue: <strong>${esc(evt.venue)}</strong></span>
+            <span>Date: <strong>${esc(evt.date)}</strong></span>
+            <span>Lead Planner: <strong>${esc(evt.lead)}</strong></span>
+          </div>
+        </div>
+        <div class="readiness-ring">
+          <div><strong>${readiness}%</strong><span>Readiness</span></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn gold" onclick="navigate('sangeet')">Run of Show</button>
+          <button type="button" class="btn" style="background:transparent;color:#fff;border-color:var(--gold-line)" onclick="navigate('gallery')">Photo Vault</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <label>Confirmed Guests</label>
+          <div class="val">${confirmed}</div>
+          <div class="sub"><span>${evt.guests.length} households</span><span>${veg} Veg meals</span></div>
+        </div>
+        <div class="kpi">
+          <label>Vendor Commitments</label>
+          <div class="val">${fmtINR(agreed)}</div>
+          <div class="sub"><span>Paid: ${fmtINR(paid)} (${paidPct}%)</span><span>Due: ${fmtINR(agreed - paid)}</span></div>
+          <div class="bar"><i style="width:${paidPct}%"></i></div>
+        </div>
+        <div class="kpi">
+          <label>Sangeet Runtime</label>
+          <div class="val">${plan.total} min</div>
+          <div class="sub"><span>${evt.sangeetConfig.acts} performances</span><span>Ends ${esc(plan.end)}</span></div>
+        </div>
+        <div class="kpi">
+          <label>Private Media Vault</label>
+          <div class="val">${photos.length} <span style="font-size:18px;color:var(--muted)">/ 1,000</span></div>
+          <div class="sub"><span>${evt.shares.filter(s => !s.revoked).length} active guest links</span><span>${agreed > planned ? 'Over plan +' + fmtINR(agreed - planned) : 'On budget'}</span></div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Pipeline &amp; Financial Snapshot</h3>
+            <button type="button" class="btn sm" onclick="navigate('enquiries')">Open CRM →</button>
+          </div>
+          <div class="card-body" style="display:grid;gap:20px">
+            <div class="donut-wrap">
+              ${buildDonutSVG(paid, Math.max(0, agreed - paid))}
+              <div class="donut-legend">
+                <div class="legend-row"><span><i style="background:#c8a96b"></i>Paid to Vendors</span><strong>${fmtINR(paid)}</strong></div>
+                <div class="legend-row"><span><i style="background:#ebe6dc"></i>Remaining Balance</span><strong>${fmtINR(Math.max(0, agreed - paid))}</strong></div>
+                <div class="legend-row" style="border-top:1px solid var(--line);padding-top:6px"><span>Booked Agency Revenue</span><strong>${fmtINR(state.enquiries.filter(e => e.stage === 'Booked').reduce((s, e) => s + Number(e.booking || 0), 0))}</strong></div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:14px">
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin-bottom:10px">Acquisition Channel Value</div>
+              <div class="bar-chart">
+                ${Object.entries(sources).map(([label, val]) => `
+                  <div class="bc-row">
+                    <span>${esc(label)}</span>
+                    <div class="bc-track"><div class="bc-fill ${label.includes('Partner') ? 'gold' : ''}" style="width:${Math.round((val / maxSource) * 100)}%"></div></div>
+                    <strong class="num">${fmtINR(val)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Operational Alerts</h3>
+            <span class="badge ${alerts.length ? 'warn' : 'ok'}">${alerts.length} Items</span>
+          </div>
+          <div class="card-body">
+            <div class="alert-list">
+              ${alerts.length ? alerts.map(a => `
+                <div class="alert-item ${a.level}" onclick="navigate('${a.route}','${a.subTab || ''}')">
+                  <div><strong>${esc(a.title)}</strong><span>${esc(a.desc)}</span></div>
+                  <span>Review →</span>
+                </div>
+              `).join('') : '<p style="margin:0;color:var(--ok);font-weight:500">All room assignments, budgets, cues, and tasks are clear.</p>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (currentRoute === 'enquiries') {
+    const filtered = state.enquiries.filter(e => {
+      const matchStage = enquiryStageFilter === 'All' || e.stage === enquiryStageFilter;
+      const matchSearch = !q || `${e.client} ${e.source} ${e.campaign} ${e.pkg}`.toLowerCase().includes(q);
+      return matchStage && matchSearch;
+    });
+    const bookedVal = state.enquiries.filter(e => e.stage === 'Booked').reduce((s, e) => s + Number(e.booking || 0), 0);
+    const ownedEnq = state.enquiries.filter(e => e.source !== 'Just Dial');
+    const ownedBooked = ownedEnq.filter(e => e.stage === 'Booked').length;
+    const jdEnq = state.enquiries.filter(e => e.source === 'Just Dial');
+    const jdBooked = jdEnq.filter(e => e.stage === 'Booked').length;
+
+    root.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi"><label>Total Enquiries</label><div class="val">${state.enquiries.length}</div><div class="sub"><span>Prevents duplicate leads</span></div></div>
+        <div class="kpi"><label>Booked Revenue</label><div class="val">${fmtINR(bookedVal)}</div><div class="sub"><span>${state.enquiries.filter(e => e.stage === 'Booked').length} confirmed events</span></div></div>
+        <div class="kpi"><label>Owned Channel ROI</label><div class="val">${ownedBooked}/${ownedEnq.length}</div><div class="sub"><span>₹0 ad spend · Partner &amp; Sangeet tool</span></div></div>
+        <div class="kpi"><label>Just Dial Cost / Booking</label><div class="val">${jdBooked ? fmtINR(Math.round(state.justDialMonthlySpend / jdBooked)) : fmtINR(state.justDialMonthlySpend)}</div><div class="sub"><span>${jdBooked} booked of ${jdEnq.length} leads</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Shareable Partner &amp; Campaign Link Generator</h3>
+          <a class="btn sm" href="sangeet-planner.html?ref=studio_raj&utm_campaign=winter_sangeet" target="_blank" rel="noopener">Open Public Sangeet Funnel ↗</a>
+        </div>
+        <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <input id="partnerRefInput" value="studio_raj" style="padding:8px 11px;border:1px solid var(--line);border-radius:3px;width:180px" placeholder="Partner code (e.g. studio_raj)">
+          <input id="campaignInput" value="winter_sangeet" style="padding:8px 11px;border:1px solid var(--line);border-radius:3px;width:190px" placeholder="Campaign slug">
+          <button type="button" class="btn gold sm" onclick="copyPartnerLink()">Copy Tracked Link</button>
+          <span style="font-size:12.5px;color:var(--muted)">Carries partner code from shared link → Sangeet Planner → Enquiry → this CRM automatically.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-tools">
+          <div class="tabs-inline">
+            ${['All','Enquiry','Qualified','Quoted','Booked','Closed'].map(st => `<button type="button" class="tab-pill" aria-pressed="${enquiryStageFilter===st}" onclick="enquiryStageFilter='${st}';render()">${st}</button>`).join('')}
+          </div>
+          <button type="button" class="btn primary sm" onclick="openModal('enquiry')">+ Log New Enquiry</button>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Client / Couple</th><th>Event Date</th><th>Source &amp; Partner Ref</th><th>Package</th><th>Stage</th><th class="num">Quote</th><th class="num">Booked</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${filtered.map(e => `
+                <tr>
+                  <td><strong>${esc(e.client)}</strong><div style="font-size:12px;color:var(--muted)">${esc(e.phone)}</div></td>
+                  <td>${esc(e.date)}</td>
+                  <td><span class="badge ${e.source.startsWith('Referral:') ? 'ok' : 'neutral'}">${esc(e.source)}</span><div style="font-size:11.5px;color:var(--muted)">${esc(e.campaign)}</div></td>
+                  <td>${esc(e.pkg)}</td>
+                  <td><span class="badge ${e.stage==='Booked'?'ok':e.stage==='Quoted'?'warn':'neutral'}">${esc(e.stage)}</span></td>
+                  <td class="num">${fmtINR(e.quote)}</td>
+                  <td class="num"><strong>${fmtINR(e.booking)}</strong></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <button type="button" class="btn sm" onclick="openModal('enquiry','${e.id}')">Edit</button>
+                      <button type="button" class="btn sm" onclick="convertEnquiryToEvent('${e.id}')">To Event</button>
+                      <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc((e.phone||'919867641693').replace(/[^0-9]/g,''))}?text=${encodeURIComponent('Hi '+e.client+', following up from Step in Sync regarding your '+e.pkg+' enquiry.')}">WhatsApp</a>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (currentRoute === 'sangeet') {
+    const cfg = evt.sangeetConfig;
+    const plan = makePlan(cfg.start, cfg.acts, cfg.length, cfg.gap);
+    const cues = evt.cues.filter(c => !q || `${c.title} ${c.track} ${c.performers} ${c.lead}`.toLowerCase().includes(q));
+    const rehearsals = evt.rehearsals.filter(r => !q || `${r.group} ${r.song} ${r.coordinator}`.toLowerCase().includes(q));
+    const tasks = evt.tasks.filter(t => !q || `${t.title} ${t.owner}`.toLowerCase().includes(q));
+    const pendingReqs = (evt.clientRequests || []).filter(r => r.status === 'Pending');
+
+    root.innerHTML = `
+      <div class="event-banner" style="grid-template-columns:1fr auto">
+        <div>
+          <small>Choreographer Studio · Two-Way Sangeet Planner</small>
+          <h2>${plan.total} Minutes Total <em>· Ends ${esc(plan.end)}</em></h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <label style="font-size:12px;color:rgba(255,255,255,.7)">Start <input type="time" value="${esc(cfg.start)}" onchange="updateSangeetCfg('start',this.value)" style="margin-left:4px;padding:4px 7px;background:#1e1e22;color:#fff;border:1px solid var(--gold-line)"></label>
+            <label style="font-size:12px;color:rgba(255,255,255,.7)">Acts <input type="number" min="1" max="60" value="${cfg.acts}" onchange="updateSangeetCfg('acts',Number(this.value))" style="margin-left:4px;width:58px;padding:4px 7px;background:#1e1e22;color:#fff;border:1px solid var(--gold-line)"></label>
+            <label style="font-size:12px;color:rgba(255,255,255,.7)">Min/Act <input type="number" min="1" max="30" value="${cfg.length}" onchange="updateSangeetCfg('length',Number(this.value))" style="margin-left:4px;width:58px;padding:4px 7px;background:#1e1e22;color:#fff;border:1px solid var(--gold-line)"></label>
+            <label style="font-size:12px;color:rgba(255,255,255,.7)">Gap <input type="number" min="0" max="20" value="${cfg.gap}" onchange="updateSangeetCfg('gap',Number(this.value))" style="margin-left:4px;width:56px;padding:4px 7px;background:#1e1e22;color:#fff;border:1px solid var(--gold-line)"></label>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+          <button type="button" class="btn gold" onclick="openModal('${sangeetSubTab==='rehearsals'?'rehearsal':sangeetSubTab==='tasks'?'task':'cue'}')">+ Add ${sangeetSubTab==='rehearsals'?'Rehearsal':sangeetSubTab==='tasks'?'Task':'Stage Cue'}</button>
+          <button type="button" class="btn" style="background:transparent;color:#fff;border-color:var(--gold-line)" onclick="syncCueTimes()">Sync Cue Times</button>
+          <a class="btn" style="background:transparent;color:#c8a96b;border-color:var(--gold-line)" href="client.html?event=${encodeURIComponent(evt.id)}" target="_blank" rel="noopener">Open Client View ↗</a>
+          <button type="button" class="btn" style="background:transparent;color:#fff;border-color:var(--gold-line)" onclick="window.print()">Print Sheet</button>
+        </div>
+      </div>
+
+      ${pendingReqs.length ? `
+        <div class="card no-print" style="border-color:var(--gold)">
+          <div class="card-head" style="background:#fcfaf5">
+            <h3>Client Song Requests &amp; Family Practice Clips (${pendingReqs.length})</h3>
+            <span class="badge warn">Needs Choreographer Review</span>
+          </div>
+          <div class="card-body" style="display:grid;gap:10px">
+            ${pendingReqs.map(r => `
+              <div style="border:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#fff">
+                <div>
+                  <strong>${esc(r.from)}</strong> · <span class="badge neutral">${esc(r.type)}</span> for <strong>${esc(r.actTitle)}</strong>
+                  <div style="font-size:13px;color:var(--muted);margin-top:4px">${esc(r.note || 'Sent a practice recording for review')}</div>
+                  ${r.videoName ? `<div style="font-size:12px;color:var(--ok);margin-top:3px">Attached clip: ${esc(r.videoName)}</div>` : ''}
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  ${r.videoId ? `<button type="button" class="btn sm" onclick="playPracticeVideo('${esc(r.actTitle)}','${esc(r.note)}','${esc(r.videoId)}','${esc(r.videoName)}')">▶ Watch Clip</button>` : ''}
+                  <button type="button" class="btn gold sm" onclick="resolveClientReq('${r.id}',true)">Approve &amp; Apply</button>
+                  <button type="button" class="btn sm" onclick="resolveClientReq('${r.id}',false)">Dismiss</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="card">
+        <div class="table-tools">
+          <div class="tabs-inline">
+            <button type="button" class="tab-pill" aria-pressed="${sangeetSubTab==='cues'}" onclick="sangeetSubTab='cues';render()">Stage Cues (${evt.cues.length})</button>
+            <button type="button" class="tab-pill" aria-pressed="${sangeetSubTab==='rehearsals'}" onclick="sangeetSubTab='rehearsals';render()">Rehearsals (${evt.rehearsals.length})</button>
+            <button type="button" class="tab-pill" aria-pressed="${sangeetSubTab==='tasks'}" onclick="sangeetSubTab='tasks';render()">Team Tasks (${evt.tasks.length})</button>
+          </div>
+          <span style="font-size:12px;color:var(--muted)">Slots: ${plan.rows.map(r => r.time).join(' · ')}</span>
+        </div>
+
+        ${sangeetSubTab === 'cues' ? (cues.length ? `
+          <div class="scroll-x"><table>
+            <thead><tr><th>Time</th><th>Performance &amp; Song</th><th>Performers</th><th>Practice Video</th><th>Client View</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+            <tbody>${cues.map((c, idx) => `
+              <tr>
+                <td><strong>${esc(c.time)}</strong></td>
+                <td><strong>${esc(c.title)}</strong><div style="font-size:12px;color:var(--muted)">${esc(c.track)}${c.choreoNote ? ' · ' + esc(c.choreoNote) : ''}</div></td>
+                <td>${esc(c.performers)}<div style="font-size:11.5px;color:var(--muted)">Lead: ${esc(c.lead)}</div></td>
+                <td><button type="button" class="btn sm" onclick="playPracticeVideo('${esc(c.title)}','${esc(c.track)}','${esc(c.videoId || '')}','${esc(c.videoName || '')}')">▶ ${c.videoId ? 'Watch Video' : 'Rehearsal Guide'}</button></td>
+                <td><button type="button" class="badge ${c.visibleToClient!==false?'ok':'neutral'}" onclick="toggleCueVisibility('${c.id}')">${c.visibleToClient!==false?'Visible':'Hidden'}</button></td>
+                <td><button type="button" class="badge ${c.status==='Rehearsed'||c.status==='Ready'?'ok':'warn'}" onclick="cycleCueStatus('${c.id}')">${esc(c.status)}</button></td>
+                <td class="no-print">
+                  <div style="display:flex;gap:4px">
+                    <button type="button" class="btn sm" title="Move up" onclick="moveCue('${c.id}',-1)" ${idx===0?'disabled':''}>↑</button>
+                    <button type="button" class="btn sm" title="Move down" onclick="moveCue('${c.id}',1)" ${idx===cues.length-1?'disabled':''}>↓</button>
+                    <button type="button" class="btn sm" onclick="openModal('cue','${c.id}')">Edit</button>
+                    <button type="button" class="btn danger sm" title="Remove act" onclick="deleteCue('${c.id}')">✕</button>
+                  </div>
+                </td>
+              </tr>`).join('')}</tbody>
+          </table></div>` : `<div class="empty-state"><h4>No stage cues yet</h4><p>Add performances for ${esc(evt.name)} or sync from the timing calculator.</p><button type="button" class="btn gold" onclick="openModal('cue')">+ Add First Stage Cue</button></div>`
+        ) : sangeetSubTab === 'rehearsals' ? (rehearsals.length ? `
+          <div class="scroll-x"><table>
+            <thead><tr><th>Group</th><th>Date</th><th>Time</th><th>Song</th><th>Coordinator</th><th>Status</th><th class="no-print">Edit</th></tr></thead>
+            <tbody>${rehearsals.map(r => `
+              <tr>
+                <td><strong>${esc(r.group)}</strong></td>
+                <td>${esc(r.date)}</td>
+                <td>${esc(r.time)}</td>
+                <td>${esc(r.song)}</td>
+                <td>${esc(r.coordinator)}</td>
+                <td><span class="badge ${r.status==='Confirmed'?'ok':'warn'}">${esc(r.status)}</span></td>
+                <td class="no-print"><button type="button" class="btn sm" onclick="openModal('rehearsal','${r.id}')">Edit</button></td>
+              </tr>`).join('')}</tbody>
+          </table></div>` : `<div class="empty-state"><h4>No rehearsals scheduled</h4><p>Coordinate dance rehearsal slots before stage day.</p><button type="button" class="btn gold" onclick="openModal('rehearsal')">+ Schedule Rehearsal</button></div>`
+        ) : (tasks.length ? `
+          <div class="scroll-x"><table>
+            <thead><tr><th>Task</th><th>Owner</th><th>Due Date</th><th>Status</th><th class="no-print">Edit</th></tr></thead>
+            <tbody>${tasks.map(t => `
+              <tr>
+                <td><strong>${esc(t.title)}</strong></td>
+                <td>${esc(t.owner)}</td>
+                <td>${esc(t.due)}</td>
+                <td><button type="button" class="badge ${t.status==='Done'?'ok':t.status==='In progress'?'warn':'neutral'}" onclick="cycleTaskStatus('${t.id}')">${esc(t.status)}</button></td>
+                <td class="no-print"><button type="button" class="btn sm" onclick="openModal('task','${t.id}')">Edit</button></td>
+              </tr>`).join('')}</tbody>
+          </table></div>` : `<div class="empty-state"><h4>No production tasks yet</h4><p>Assign sound, lighting, and hospitality checklists to your team.</p><button type="button" class="btn gold" onclick="openModal('task')">+ Add Production Task</button></div>`
+        )}
+      </div>
+    `;
+    return;
+  }
+
+  if (currentRoute === 'guests') {
+    const guests = evt.guests.filter(g => !q || `${g.household} ${g.room} ${g.pickup}`.toLowerCase().includes(q));
+    const totalConfirmed = evt.guests.reduce((s, g) => s + Number(g.confirmed), 0);
+    const totalVeg = evt.guests.reduce((s, g) => s + Number(g.veg), 0);
+    const collisions = getRoomCollisions(evt);
+    const conflictRooms = new Set(collisions.map(([r]) => r));
+    document.body.classList.toggle('hide-pickup-print', hidePickupPrint);
+
+    root.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi"><label>Households</label><div class="val">${evt.guests.length}</div><div class="sub"><span>Auto-updates repeat RSVPs</span></div></div>
+        <div class="kpi"><label>Confirmed Guests</label><div class="val">${totalConfirmed}</div><div class="sub"><span>Total attendees</span></div></div>
+        <div class="kpi"><label>Vegetarian Meals</label><div class="val">${totalVeg}</div><div class="sub"><span>${totalConfirmed - totalVeg} Non-Veg / Other</span></div></div>
+        <div class="kpi"><label>Room Collisions</label><div class="val" style="color:${collisions.length?'var(--bad)':'var(--ok)'}">${collisions.length}</div><div class="sub"><span>${collisions.length ? 'Resolve duplicate assignments' : 'Zero conflicts'}</span></div></div>
+      </div>
+
+      ${collisions.length ? `
+        <div class="collision-banner">
+          <div><strong>Room Assignment Collision Detected:</strong> ${collisions.map(([rm, list]) => `${esc(rm)} (${list.map(esc).join(' & ')})`).join('; ')}</div>
+          <span style="font-size:12.5px">Click Edit on a colliding household below to reassign.</span>
+        </div>
+      ` : ''}
+
+      <div class="card">
+        <div class="table-tools">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" ${hidePickupPrint?'checked':''} onchange="hidePickupPrint=this.checked;document.body.classList.toggle('hide-pickup-print',hidePickupPrint)">
+            Hide pickup details when printing seating sheet
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn sm" onclick="exportGuestsCSV()">Export CSV</button>
+            <button type="button" class="btn sm" onclick="window.print()">Print Sheet</button>
+            <button type="button" class="btn primary sm" onclick="openModal('guest')">+ Add / Update Household</button>
+          </div>
+        </div>
+        ${guests.length ? `<div class="scroll-x">
+          <table>
+            <thead><tr><th>Household</th><th class="num">Confirmed</th><th class="num">Veg Meals</th><th>Room / Table</th><th class="pickup-col">Pickup Logistics</th><th>RSVP</th><th class="no-print">Edit</th></tr></thead>
+            <tbody>
+              ${guests.map(g => `
+                <tr>
+                  <td><strong>${esc(g.household)}</strong></td>
+                  <td class="num">${g.confirmed}</td>
+                  <td class="num">${g.veg}</td>
+                  <td>${esc(g.room || '—')} ${conflictRooms.has(normalizeRoomKey(g.room)) ? '<span class="badge bad">Room Collision</span>' : ''}</td>
+                  <td class="pickup-col">${esc(g.pickup || '—')}</td>
+                  <td><button type="button" class="badge ${g.rsvp==='Confirmed'?'ok':'warn'}" onclick="cycleGuestRSVP('${g.id}')">${esc(g.rsvp)}</button></td>
+                  <td class="no-print"><button type="button" class="btn sm" onclick="openModal('guest','${g.id}')">Edit</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div class="empty-state"><h4>No guest households added</h4><p>Add households to calculate catering counts and hotel room allocations.</p><button type="button" class="btn gold" onclick="openModal('guest')">+ Add First Household</button></div>`}
+      </div>
+    `;
+    return;
+  }
+
+  if (currentRoute === 'vendors') {
+    const vendors = evt.vendors.filter(v => !q || `${v.name} ${v.category}`.toLowerCase().includes(q));
+    const planned = evt.vendors.reduce((s, v) => s + Number(v.planned), 0);
+    const agreed = evt.vendors.reduce((s, v) => s + Number(v.agreed), 0);
+    const paid = evt.vendors.reduce((s, v) => s + Number(v.paid), 0);
+    const variance = agreed - planned;
+    const ue = state.unitEcon;
+    const storageGb = (ue.photos * ue.avgKb) / (1024 * 1024);
+    const r2CostINR = Math.round(storageGb * 1.3 * 3); // ~₹1.3/GB/mo * 3 months, ₹0 egress
+    const supportCostINR = Math.round((ue.supportMins / 60) * ue.hourlyRate);
+    const netMarginINR = ue.price - r2CostINR - supportCostINR;
+
+    root.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi"><label>Planned Budget</label><div class="val">${fmtINR(planned)}</div><div class="sub"><span>Initial client estimate</span></div></div>
+        <div class="kpi"><label>Agreed Contracts</label><div class="val">${fmtINR(agreed)}</div><div class="sub"><span>${variance > 0 ? '+' + fmtINR(variance) + ' above plan' : fmtINR(Math.abs(variance)) + ' under plan'}</span></div></div>
+        <div class="kpi"><label>Paid to Date</label><div class="val">${fmtINR(paid)}</div><div class="sub"><span>${agreed ? Math.round((paid/agreed)*100) : 0}% settled</span></div></div>
+        <div class="kpi"><label>Outstanding Balance</label><div class="val" style="color:${agreed-paid>0?'var(--warn)':'var(--ok)'}">${fmtINR(agreed - paid)}</div><div class="sub"><span>Remaining vendor payouts</span></div></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="table-tools">
+            <strong>Vendor Contracts &amp; Payment Milestones</strong>
+            <button type="button" class="btn primary sm" onclick="openModal('vendor')">+ Add Vendor</button>
+          </div>
+          ${vendors.length ? `<div class="scroll-x">
+            <table>
+              <thead><tr><th>Vendor</th><th class="num">Agreed</th><th class="num">Paid</th><th class="num">Balance Due</th><th>Status</th><th class="no-print">Edit</th></tr></thead>
+              <tbody>
+                ${vendors.map(v => {
+                  const bal = v.agreed - v.paid;
+                  return `
+                  <tr>
+                    <td><strong>${esc(v.name)}</strong><div style="font-size:12px;color:var(--muted)">${esc(v.category)}</div></td>
+                    <td class="num">${fmtINR(v.agreed)}</td>
+                    <td class="num">${fmtINR(v.paid)}</td>
+                    <td class="num"><strong>${fmtINR(bal)}</strong></td>
+                    <td><span class="badge ${bal <= 0 ? 'ok' : 'warn'}">${bal <= 0 ? 'Settled' : 'Balance Due'}</span></td>
+                    <td class="no-print"><button type="button" class="btn sm" onclick="openModal('vendor','${v.id}')">Update</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>` : `<div class="empty-state"><h4>No vendors assigned</h4><p>Track venue, decor, audio, and photography milestones.</p><button type="button" class="btn gold" onclick="openModal('vendor')">+ Add Vendor</button></div>`}
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Gallery ₹${ue.price} Unit Economics</h3>
+            <span class="badge ${netMarginINR > 0 ? 'ok' : 'bad'}">Net: ${fmtINR(netMarginINR)}</span>
+          </div>
+          <div class="card-body" style="display:grid;gap:12px">
+            <p style="margin:0;font-size:13px;color:var(--muted)">Validate delivery margin before quoting external photographers or couples on the ₹299 pilot tier.</p>
+            <div class="field-row">
+              <div class="field"><label>Photos / Event</label><input type="number" value="${ue.photos}" onchange="state.unitEcon.photos=Number(this.value);saveState();render()"></div>
+              <div class="field"><label>Support Minutes</label><input type="number" value="${ue.supportMins}" onchange="state.unitEcon.supportMins=Number(this.value);saveState();render()"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Target Price ₹</label><input type="number" value="${ue.price}" onchange="state.unitEcon.price=Number(this.value);saveState();render()"></div>
+              <div class="field"><label>Staff Rate ₹/hr</label><input type="number" value="${ue.hourlyRate}" onchange="state.unitEcon.hourlyRate=Number(this.value);saveState();render()"></div>
+            </div>
+            <div style="background:var(--surface-soft);border:1px solid var(--line);padding:12px;font-size:13px;display:grid;gap:4px">
+              <div style="display:flex;justify-content:space-between"><span>3-Month Cloud Photo Hosting (${storageGb.toFixed(2)} GB)</span><strong>${fmtINR(r2CostINR)}</strong></div>
+              <div style="display:flex;justify-content:space-between"><span>Support Labor (${ue.supportMins} min)</span><strong>${fmtINR(supportCostINR)}</strong></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px;margin-top:4px"><strong>Contribution Margin / Event</strong><strong style="color:${netMarginINR>0?'var(--ok)':'var(--bad)'}">${fmtINR(netMarginINR)}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (currentRoute === 'gallery') {
+    const colNames = evt.collections.map(c => c.name);
+    if (!activeCollectionName || !colNames.includes(activeCollectionName)) activeCollectionName = colNames[0] || 'Highlights';
+
+    const localAll = galleryPreviewPhotos[evt.id] || [];
+    const localFiltered = localAll.filter(p => p.album === activeCollectionName || !colNames.includes(p.album));
+    const serverIds = serverConnected ? (serverAlbums[activeCollectionName] || []) : [];
+    const photoCount = serverConnected ? serverIds.length : localFiltered.length;
+    const cap = 1000;
+    const capPct = Math.min(100, Math.round((photoCount / cap) * 100));
+    const activeShares = serverConnected ? serverShares.map(s => ({ token: s[0], album: s[1], until: s[2] * 1000, revoked: false })) : evt.shares;
+
+    root.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi"><label>Collection Usage (${esc(activeCollectionName)})</label><div class="val">${photoCount} <span style="font-size:18px;color:var(--muted)">/ ${cap}</span></div><div class="sub"><span>Isolated per collection</span></div><div class="bar"><i style="width:${capPct}%"></i></div></div>
+        <div class="kpi"><label>Active Guest Links</label><div class="val">${activeShares.filter(s => !s.revoked).length}</div><div class="sub"><span>90-day private access links</span></div></div>
+        <div class="kpi"><label>Delivery Mode</label><div class="val" style="font-size:24px">${serverConnected ? 'Private Studio' : 'Device Vault'}</div><div class="sub"><span>Mobile-Ready HD · Safe Auto-Save</span></div></div>
+        <div class="kpi"><label>Smart Upload</label><div class="val">Active</div><div class="sub"><span>Protects valid photos</span></div></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <div class="table-tools">
+            <div class="tabs-inline">
+              ${evt.collections.map(c => `<button type="button" class="tab-pill" aria-pressed="${activeCollectionName===c.name}" onclick="activeCollectionName='${esc(c.name)}';render()">${esc(c.name)}</button>`).join('')}
+            </div>
+            <button type="button" class="btn sm" onclick="openModal('collection')">+ New Collection</button>
+          </div>
+          <div class="card-body">
+            <div class="dropzone" id="vaultDrop">
+              <h4>Upload into "${esc(activeCollectionName)}"</h4>
+              <p>Validates every file independently. Damaged files are named while valid photos save cleanly without duplicates.</p>
+              <input type="file" id="vaultFileInput" multiple accept="image/jpeg,image/png,image/webp" hidden>
+              <button type="button" class="btn gold" onclick="document.getElementById('vaultFileInput').click()">Select Photos to Upload</button>
+            </div>
+            <div id="uploadReport" style="margin-top:12px;font-size:13px;font-weight:500;color:var(--ink)">${lastBatchReport ? esc(lastBatchReport.summary) : ''}</div>
+            ${lastBatchReport?.items?.length ? `<div class="batch-chips">${lastBatchReport.items.map(it => `<span class="badge ${it.status==='added'?'ok':it.status==='duplicate'?'neutral':'bad'}">${esc(it.name)}: ${esc(it.status)}</span>`).join('')}</div>` : ''}
+            <div class="photo-grid" id="photoGridBox" style="margin-top:16px">
+              ${serverConnected
+                ? serverIds.map(id => `<div class="photo-tile"><img data-server-photo="${id}" alt="Photo ${id}" src=""><div class="meta"><span>Photo #${id}</span><span>${esc(activeCollectionName)}</span></div></div>`).join('')
+                : localFiltered.map(p => `<div class="photo-tile"><img src="${p.dataUrl}" alt="${esc(p.name)}" onclick="openLightbox('${p.dataUrl}','${esc(p.name)}')"><div class="meta"><span>${esc(p.name)}</span><span>${esc(p.album)}</span></div></div>`).join('')
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Private Guest Links &amp; Offline Export</h3>
+            <button type="button" class="btn primary sm" onclick="createGuestShare()">+ Create 90-Day Link</button>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+            ${activeShares.length ? activeShares.map(s => `
+              <div style="border:1px solid var(--line);padding:12px;border-radius:3px;display:flex;flex-direction:column;gap:8px;background:${s.revoked?'#fafafa':'#fff'}">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong>${esc(s.album)}</strong>
+                  <span class="badge ${s.revoked?'bad':'ok'}">${s.revoked ? 'Revoked' : 'Active · Expires ' + new Date(s.until).toLocaleDateString()}</span>
+                </div>
+                <div style="font-family:monospace;font-size:11.5px;color:var(--muted);word-break:break-all">/guest#${esc(s.token)}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  ${!s.revoked && serverConnected ? `<a class="btn sm" href="/guest#${esc(s.token)}" target="_blank">Preview Guest View</a>` : ''}
+                  ${!s.revoked ? `<button type="button" class="btn sm" onclick="downloadOfflineAlbum('${esc(s.token)}')">Download Offline Album</button>` : ''}
+                  ${!s.revoked ? `<button type="button" class="btn danger sm" onclick="revokeShare('${esc(s.token)}')">Revoke Access</button>` : ''}
+                </div>
+              </div>
+            `).join('') : '<p style="color:var(--muted);margin:0">No guest links created yet. Upload photos and click Create 90-Day Link.</p>'}
+          </div>
+        </div>
+      </div>
+    `;
+    wireGalleryHandlers(evt);
+    if (serverConnected) {
+      for (const img of document.querySelectorAll('img[data-server-photo]')) {
+        const pid = img.dataset.serverPhoto;
+        fetchAdminPhotoBlobUrl(pid).then(url => { if (url) { img.src = url; img.onclick = () => openLightbox(url, 'Photo ' + pid); } });
+      }
+    }
+    return;
+  }
+
+  if (currentRoute === 'replay') {
+    root.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <h3>360° Spatial Wedding Replay — ${esc(evt.name)}</h3>
+          <span class="badge neutral">360° Interactive Stage View</span>
+        </div>
+        <div class="card-body">
+          <div class="replay-stage">
+            <canvas id="replayCanvas"></canvas>
+            <div class="replay-hud">
+              <div><strong>STEP IN SYNC · 360° STAGE REPLAY</strong><br><span id="replayStatus">Drag anywhere or choose a camera angle below</span></div>
+              <div>${esc(evt.venue)}</div>
+            </div>
+            <div class="replay-bar">
+              <button type="button" class="btn sm" onclick="panReplayTo(0)">Stage Front</button>
+              <button type="button" class="btn sm" onclick="panReplayTo(1.57)">Family Seating</button>
+              <button type="button" class="btn sm" onclick="panReplayTo(3.14)">DJ &amp; Sound</button>
+              <button type="button" class="btn gold sm" id="rGyroBtn">Enable Gyro / Headset</button>
+              <button type="button" class="btn sm" id="rPlayBtn">Pause Auto-Pan</button>
+              <label class="btn sm" style="margin:0">Load 360° Video / Photo<input type="file" id="rMediaInput" accept="video/*,image/*" hidden></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    initReplayCanvas(evt);
+    return;
+  }
+
+  if (currentRoute === 'settings') {
+    root.innerHTML = `
+      <div class="split-equal">
+        <div class="card">
+          <div class="card-head"><h3>White-Label Brand &amp; Agency Licensing</h3></div>
+          <div class="card-body" style="display:grid;gap:14px">
+            <p style="margin:0;font-size:13px;color:var(--muted)">Customize how your company appears across the team command center and every client portal—ready to license to partner planners.</p>
+            <div class="field"><label>Agency / Brand Name</label><input value="${esc(state.orgName)}" onchange="state.orgName=this.value;saveState('Updated brand name')"></div>
+            <div class="field-row">
+              <div class="field"><label>Brand Tagline</label><input value="${esc(state.orgTagline || 'Your Complete Event Partner')}" onchange="state.orgTagline=this.value;saveState('Updated tagline')"></div>
+              <div class="field"><label>Concierge WhatsApp</label><input value="${esc(state.orgWhatsapp || '+91 98676 41693')}" onchange="state.orgWhatsapp=this.value;saveState('Updated contact number')"></div>
+            </div>
+            <div class="field"><label>Just Dial Monthly Spend (₹ ROI Benchmark)</label><input type="number" value="${state.justDialMonthlySpend}" onchange="state.justDialMonthlySpend=Number(this.value);saveState('Updated Just Dial benchmark')"></div>
+            <div style="padding:14px;background:var(--surface-soft);border:1px solid var(--line);font-size:13px">
+              <strong>Live Web Addresses (Ready for Domain):</strong><br>
+              • Agency Website: <code>stepinsync.in</code><br>
+              • Team &amp; Agency Portal: <code>app.stepinsync.com</code><br>
+              • Couple &amp; Family Portal: <a href="client.html?event=${encodeURIComponent(evt.id)}" target="_blank">Open Client View ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Data Backup &amp; Standalone Tools</h3></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+            <p style="margin:0;color:var(--muted)">Download a portable backup of all weddings, guest lists, budgets, and enquiries, or restore the default showcase events.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn primary" onclick="exportFullJSON()">Download Backup File</button>
+              <button type="button" class="btn danger" onclick="resetWorkspace()">Reset Showcase Data</button>
+            </div>
+            <div style="margin-top:8px;padding:12px;border:1px solid var(--line);font-size:12.5px;display:grid;gap:6px">
+              <strong>Shareable Client &amp; Lead Tools:</strong>
+              <div>
+                <a href="client.html?event=${encodeURIComponent(evt.id)}" target="_blank">Client Sangeet &amp; Photo Portal</a> ·
+                <a href="sangeet-planner.html" target="_blank">Couple Sangeet Calculator</a> ·
+                <a href="enquiry.html" target="_blank">Package Enquiry Form</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+window.navigate = function(route, subTab = '') {
+  currentRoute = route;
+  if (subTab && route === 'sangeet') sangeetSubTab = subTab;
+  document.getElementById('sidebar').classList.remove('open');
+  render();
+};
+
+window.updateSangeetCfg = function(field, val) {
+  activeEvent().sangeetConfig[field] = val;
+  saveState('Updated Sangeet timing');
+  render();
+};
+
+window.syncCueTimes = function() {
+  const evt = activeEvent();
+  const plan = makePlan(evt.sangeetConfig.start, Math.max(evt.cues.length, evt.sangeetConfig.acts), evt.sangeetConfig.length, evt.sangeetConfig.gap);
+  evt.cues.forEach((c, idx) => { if (plan.rows[idx]) c.time = plan.rows[idx].time.split(' ')[0]; });
+  saveState('Synchronized cue times with Sangeet calculator');
+  render();
+};
+
+window.cycleCueStatus = function(id) {
+  const order = ['Needs Cue', 'Rehearsed', 'Ready'];
+  const c = activeEvent().cues.find(x => x.id === id);
+  if (!c) return;
+  c.status = order[(order.indexOf(c.status) + 1) % order.length];
+  saveState(`Cue "${c.title}" marked ${c.status}`);
+  render();
+};
+
+window.toggleCueVisibility = function(id) {
+  const c = activeEvent().cues.find(x => x.id === id);
+  if (!c) return;
+  c.visibleToClient = c.visibleToClient === false;
+  saveState(c.visibleToClient ? `"${c.title}" is now visible in Client Portal` : `"${c.title}" hidden from Client Portal`);
+  render();
+};
+
+window.moveCue = function(id, dir) {
+  const cues = activeEvent().cues;
+  const idx = cues.findIndex(x => x.id === id);
+  if (idx < 0 || idx + dir < 0 || idx + dir >= cues.length) return;
+  const [item] = cues.splice(idx, 1);
+  cues.splice(idx + dir, 0, item);
+  saveState(`Reordered "${item.title}"`);
+  render();
+};
+
+window.deleteCue = function(id) {
+  const evt = activeEvent();
+  const c = evt.cues.find(x => x.id === id);
+  evt.cues = evt.cues.filter(x => x.id !== id);
+  saveState(c ? `Removed "${c.title}"` : 'Removed cue');
+  render();
+};
+
+window.resolveClientReq = function(reqId, approve) {
+  const evt = activeEvent();
+  const req = (evt.clientRequests || []).find(r => r.id === reqId);
+  if (!req) return;
+  req.status = approve ? 'Approved' : 'Dismissed';
+  if (approve) {
+    const cue = evt.cues.find(c => c.id === req.actId || c.title === req.actTitle);
+    if (cue) {
+      if (req.videoId) { cue.videoId = req.videoId; cue.videoName = req.videoName || 'Client Practice Clip'; }
+      if (req.note) cue.choreoNote = req.note;
+    }
+  }
+  saveState(approve ? `Approved request from ${req.from}` : `Dismissed request from ${req.from}`);
+  render();
+};
+
+let _activeVideoUrl = '';
+window.closeVideoModal = function() {
+  const vm = document.getElementById('videoModal');
+  const vid = vm.querySelector('video');
+  if (vid) vid.pause();
+  if (_activeVideoUrl) { URL.revokeObjectURL(_activeVideoUrl); _activeVideoUrl = ''; }
+  vm.close();
+};
+
+window.playPracticeVideo = async function(title, subtitle, videoId, videoName) {
+  const vm = document.getElementById('videoModal');
+  document.getElementById('videoModalTitle').textContent = title;
+  const body = document.getElementById('videoModalBody');
+  const rec = videoId ? await loadPracticeVideo(videoId).catch(() => null) : null;
+  if (rec && rec.blob) {
+    _activeVideoUrl = URL.createObjectURL(rec.blob);
+    body.innerHTML = `<video controls autoplay playsinline style="width:100%;max-height:400px;background:#000" src="${_activeVideoUrl}"></video><div style="font-size:13px;color:var(--muted)">${esc(videoName || rec.name)} · ${esc(subtitle)}</div>`;
+  } else {
+    body.innerHTML = `
+      <div style="background:#0a0a0b;color:#fff;padding:28px 20px;text-align:center;border:1px solid var(--gold-line)">
+        <div style="font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase">Rehearsal Beat Guide</div>
+        <h4 style="font-family:var(--serif);font-size:28px;margin:8px 0 6px;font-weight:400">${esc(title)}</h4>
+        <div style="color:rgba(255,255,255,.72);margin-bottom:18px">${esc(subtitle)}</div>
+        <div style="display:flex;justify-content:center;gap:8px;margin:14px 0">
+          ${[1,2,3,4,5,6,7,8].map(n => `<span style="width:30px;height:30px;border:1px solid var(--gold);display:grid;place-items:center;font-size:13px;color:var(--gold)">${n}</span>`).join('')}
+        </div>
+        <p style="font-size:12.5px;color:rgba(255,255,255,.6);margin:12px 0 0">Attach a practice video (.mp4/.webm) using Edit to replace this timing guide with your rehearsal clip.</p>
+      </div>`;
+  }
+  vm.showModal();
+};
+
+window.cycleTaskStatus = function(id) {
+  const order = ['Open', 'In progress', 'Done'];
+  const t = activeEvent().tasks.find(x => x.id === id);
+  if (!t) return;
+  t.status = order[(order.indexOf(t.status) + 1) % order.length];
+  saveState(`Task marked ${t.status}`);
+  render();
+};
+
+window.cycleGuestRSVP = function(id) {
+  const order = ['Confirmed', 'Awaiting', 'Declined'];
+  const g = activeEvent().guests.find(x => x.id === id);
+  if (!g) return;
+  g.rsvp = order[(order.indexOf(g.rsvp) + 1) % order.length];
+  saveState(`${g.household}: ${g.rsvp}`);
+  render();
+};
+
+window.copyPartnerLink = function() {
+  const ref = (document.getElementById('partnerRefInput').value || 'studio_raj').trim();
+  const camp = (document.getElementById('campaignInput').value || 'winter_sangeet').trim();
+  const url = `${location.origin}${location.pathname.replace(/[^/]+$/, '')}sangeet-planner.html?ref=${encodeURIComponent(ref)}&utm_campaign=${encodeURIComponent(camp)}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+  toast(`Copied partner link for ${ref}`);
+};
+
+window.convertEnquiryToEvent = function(id) {
+  const enq = state.enquiries.find(e => e.id === id);
+  if (!enq) return;
+  const existing = state.events.find(ev => ev.name.toLowerCase() === enq.client.toLowerCase());
+  if (existing) {
+    state.activeEventId = existing.id;
+    currentRoute = 'overview';
+    saveState(`Switched to existing event ${existing.name}`);
+    render();
+    return;
+  }
+  const newEvt = {
+    id: 'evt-' + Date.now(), name: enq.client, subtitle: `${enq.pkg} · Converted from ${enq.source}`,
+    date: enq.date || '2027-02-15', venue: 'Mumbai (TBD)', tier: enq.pkg, lead: 'Rohan Malhotra',
+    sangeetConfig: { start: '19:00', acts: 6, length: 4, gap: 2 },
+    cues: [], rehearsals: [], tasks: [], guests: [], vendors: [],
+    collections: [{ id: 'col-' + Date.now(), name: 'Main Sangeet', cap: 1000 }], shares: []
+  };
+  enq.stage = 'Booked';
+  state.events.push(newEvt);
+  state.activeEventId = newEvt.id;
+  currentRoute = 'overview';
+  saveState(`Created event workspace for ${enq.client}`);
+  render();
+};
+
+window.exportGuestsCSV = function() {
+  const evt = activeEvent();
+  const csvCell = v => { let s = String(v ?? ''); if (/^\s*[=+@-]|^[\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+  const cols = hidePickupPrint ? ['Household', 'Confirmed Guests', 'Vegetarian Meals', 'Room / Table', 'RSVP'] : ['Household', 'Confirmed Guests', 'Vegetarian Meals', 'Room / Table', 'Pickup', 'RSVP'];
+  const rows = evt.guests.map(g => hidePickupPrint ? [g.household, g.confirmed, g.veg, g.room, g.rsvp] : [g.household, g.confirmed, g.veg, g.room, g.pickup, g.rsvp]);
+  const csv = [cols, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = `${evt.name}-guests.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Exported guest CSV');
+};
+
+function wireGalleryHandlers(evt) {
+  const drop = document.getElementById('vaultDrop');
+  const input = document.getElementById('vaultFileInput');
+  if (!drop || !input) return;
+
+  const processBatch = async files => {
+    const list = [...files];
+    if (!list.length) return;
+    const report = document.getElementById('uploadReport');
+    const album = activeCollectionName || evt.collections[0]?.name || 'Highlights';
+    if (!galleryPreviewPhotos[evt.id]) galleryPreviewPhotos[evt.id] = [];
+
+    let added = 0, duplicates = 0;
+    const failed = [], items = [];
+    let stopped = false;
+
+    if (serverConnected) {
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        report.textContent = `Uploading ${i + 1} of ${list.length}: ${f.name}…`;
+        let resp;
+        try {
+          resp = await fetch('/admin/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + studioKey, 'X-Album': encodeURIComponent(album) }, body: f });
+        } catch {
+          stopped = true;
+          const unattempted = list.slice(i + 1).map(x => x.name).join(', ') || 'none';
+          lastBatchReport = { summary: `Progress stopped at ${f.name}. Outcome unknown (connection lost). Unattempted: ${unattempted}.`, items };
+          break;
+        }
+        let data = {};
+        try { data = await resp.json(); } catch {}
+        if (resp.ok) {
+          if (data.duplicate) { duplicates++; items.push({ name: f.name, status: 'duplicate' }); }
+          else { added++; items.push({ name: f.name, status: 'added' }); }
+        } else if (resp.status === 400 || resp.status === 413) {
+          if ((data.error || '').includes('capacity reached')) {
+            stopped = true;
+            lastBatchReport = { summary: `Progress stopped at ${f.name}: ${data.error}.`, items };
+            break;
+          }
+          failed.push(f.name);
+          items.push({ name: f.name, status: 'failed' });
+        } else {
+          stopped = true;
+          lastBatchReport = { summary: `Progress stopped at ${f.name}: status ${resp.status}.`, items };
+          break;
+        }
+      }
+      if (!stopped) {
+        const failTxt = failed.length ? `${failed.length} failed (${failed.join(', ')})` : '';
+        lastBatchReport = { summary: [added ? `${added} added` : (failed.length || duplicates ? '0 added' : ''), duplicates ? `${duplicates} duplicates` : '', failTxt].filter(Boolean).join(', ') + '.', items };
+      }
+      await syncBackendStudio();
+      render();
+      toast(lastBatchReport.summary);
+      return;
+    }
+
+    const db = await openVaultDB();
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      report.textContent = `Processing ${i + 1} of ${list.length}: ${f.name}…`;
+      if (galleryPreviewPhotos[evt.id].filter(p => p.album === album).length >= 1000) {
+        stopped = true;
+        lastBatchReport = { summary: `Stopped at ${f.name}: collection capacity reached (1,000 photos).`, items };
+        break;
+      }
+      try {
+        const dataUrl = await compressImageTo1800(f);
+        const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(dataUrl.slice(0, 4096) + f.size));
+        const hash = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        if (galleryPreviewPhotos[evt.id].some(p => p.album === album && p.hash === hash)) {
+          duplicates++; items.push({ name: f.name, status: 'duplicate' });
+          continue;
+        }
+        const rec = { id: `${evt.id}-${Date.now()}-${i}`, eventId: evt.id, album, name: f.name, hash, dataUrl, createdAt: Date.now() };
+        await new Promise((res, rej) => {
+          const tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').put(rec);
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+        galleryPreviewPhotos[evt.id].push(rec);
+        added++; items.push({ name: f.name, status: 'added' });
+      } catch {
+        failed.push(f.name); items.push({ name: f.name, status: 'failed' });
+      }
+    }
+    if (!stopped) {
+      const failTxt = failed.length ? `${failed.length} failed (${failed.join(', ')})` : '';
+      lastBatchReport = { summary: [added ? `${added} added` : (failed.length || duplicates ? '0 added' : ''), duplicates ? `${duplicates} duplicates` : '', failTxt].filter(Boolean).join(', ') + '.', items };
+    }
+    render();
+    toast(lastBatchReport.summary);
+  };
+
+  input.onchange = e => processBatch(e.target.files);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('drag'); };
+  drop.ondragleave = () => drop.classList.remove('drag');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('drag'); processBatch(e.dataTransfer.files); };
+}
+
+function compressImageTo1800(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
+    img.src = url;
+  });
+}
+
+window.createGuestShare = async function() {
+  const evt = activeEvent();
+  const album = activeCollectionName || evt.collections[0]?.name || 'Highlights';
+  if (serverConnected) {
+    try {
+      const resp = await fetch('/admin/share', { method: 'POST', headers: { Authorization: 'Bearer ' + studioKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ album }) });
+      const data = await resp.json();
+      if (!resp.ok) { toast(data.error || 'Upload photos first'); return; }
+      await syncBackendStudio();
+      toast('Created 90-day server guest link');
+      render();
+      return;
+    } catch {}
+  }
+  const token = 'sis_' + Math.random().toString(36).slice(2, 12);
+  evt.shares.unshift({ token, album, until: Date.now() + 90 * 86400 * 1000, revoked: false });
+  saveState('Created 90-day private guest link');
+  render();
+};
+
+window.revokeShare = async function(token) {
+  if (serverConnected) {
+    await fetch('/admin/revoke', { method: 'POST', headers: { Authorization: 'Bearer ' + studioKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+    await syncBackendStudio();
+    toast('Server guest link revoked');
+    render();
+    return;
+  }
+  const s = activeEvent().shares.find(x => x.token === token);
+  if (s) s.revoked = true;
+  saveState('Guest link revoked');
+  render();
+};
+
+window.downloadOfflineAlbum = function(token) {
+  if (serverConnected) {
+    window.location.href = `/view/${encodeURIComponent(token)}/export`;
+    return;
+  }
+  const evt = activeEvent();
+  const photos = galleryPreviewPhotos[evt.id] || [];
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(evt.name)} · Offline Keepsake</title><style>body{margin:0;background:#0a0a0b;color:#fff;font-family:Georgia,serif;padding:28px}h1{color:#c8a96b;font-weight:400}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:24px}img{width:100%;border:1px solid rgba(200,169,107,.35);display:block}</style><h1>${esc(evt.name)} — Private Offline Album</h1><p>${photos.length} Photographs · Step in Sync Keepsake (${esc(token)})</p><div class="grid">${photos.map(p => `<img src="${p.dataUrl}" alt="${esc(p.name)}">`).join('')}</div>`;
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = `${evt.name.replace(/[^a-z0-9]/gi, '-')}-offline-album.html`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Downloaded portable offline album');
+};
+
+window.openLightbox = function(src, alt) {
+  const lb = document.getElementById('lightbox');
+  lb.querySelector('img').src = src; lb.querySelector('img').alt = alt;
+  lb.dataset.open = 'true';
+};
+document.getElementById('lightbox').onclick = () => { document.getElementById('lightbox').dataset.open = 'false'; };
+
+let _replayTargetYaw = null;
+window.panReplayTo = function(targetYaw) { _replayTargetYaw = targetYaw; };
+
+function initReplayCanvas(evt) {
+  const canvas = document.getElementById('replayCanvas');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl');
+  const statusEl = document.getElementById('replayStatus');
+  const texCanvas = document.createElement('canvas');
+  texCanvas.width = 1024; texCanvas.height = 512;
+  const tctx = texCanvas.getContext('2d');
+  let phase = 0, playing = true, customMedia = null, isVideo = false;
+  let yaw = 0, pitch = 0, dragging = false, lx = 0, ly = 0;
+
+  function drawStage(t) {
+    const w = 1024, h = 512;
+    const g = tctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a0a0b'); g.addColorStop(0.45, '#1d1812'); g.addColorStop(0.5, '#c8a96b'); g.addColorStop(0.54, '#141416'); g.addColorStop(1, '#080809');
+    tctx.fillStyle = g; tctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) {
+      const x = (i / 40) * w;
+      const y = h * 0.36 + Math.sin(i * 0.5 + t) * 14;
+      tctx.fillStyle = i % 2 === 0 ? '#e6c068' : '#ffffff';
+      tctx.beginPath(); tctx.arc(x, y, 4, 0, Math.PI * 2); tctx.fill();
+    }
+    tctx.fillStyle = '#fff'; tctx.font = 'italic 26px Georgia, serif';
+    for (const [x, txt] of [[w * 0.15, evt.name.toUpperCase() + ' · STAGE'], [w * 0.45, 'FAMILY SEATING'], [w * 0.72, 'SOUND & LIGHTING'], [w * 0.9, 'ENTRANCE']]) {
+      tctx.fillText(txt, x, h * 0.50);
+    }
+  }
+
+  if (gl) {
+    const vs = `attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}`;
+    const fs = `precision mediump float;varying vec2 v;uniform sampler2D tex;uniform float yaw;uniform float pitch;uniform float aspect;void main(){vec3 dir=normalize(vec3(v.x*aspect,v.y,-1.2));float cp=cos(pitch),sp=sin(pitch);dir=vec3(dir.x,dir.y*cp-dir.z*sp,dir.y*sp+dir.z*cp);float cy=cos(yaw),sy=sin(yaw);dir=vec3(dir.x*cy+dir.z*sy,dir.y,-dir.x*sy+dir.z*cy);float u=atan(dir.z,dir.x)/6.2831853+0.5;float w=asin(clamp(dir.y,-1.0,1.0))/3.14159265+0.5;gl_FragColor=texture2D(tex,vec2(u,1.0-w));}`;
+    const comp = (tp, sr) => { const s = gl.createShader(tp); gl.shaderSource(s, sr); gl.compileShader(s); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, comp(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, comp(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const uY = gl.getUniformLocation(pr, 'yaw'), uP = gl.getUniformLocation(pr, 'pitch'), uA = gl.getUniformLocation(pr, 'aspect');
+
+    const resize = () => {
+      if (!document.getElementById('replayCanvas')) return;
+      canvas.width = canvas.clientWidth * devicePixelRatio;
+      canvas.height = canvas.clientHeight * devicePixelRatio;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    function loop() {
+      if (!document.getElementById('replayCanvas')) return;
+      if (_replayTargetYaw !== null) {
+        yaw += (_replayTargetYaw - yaw) * 0.12;
+        if (Math.abs(_replayTargetYaw - yaw) < 0.01) _replayTargetYaw = null;
+      } else if (playing && !customMedia) { phase += 0.025; yaw += 0.002; drawStage(phase); }
+      gl.bindTexture(gl.TEXTURE_2D, tx);
+      const src = (customMedia && (isVideo ? customMedia.readyState >= 2 : true)) ? customMedia : texCanvas;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.uniform1f(uY, yaw); gl.uniform1f(uP, pitch); gl.uniform1f(uA, canvas.width / Math.max(1, canvas.height));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      requestAnimationFrame(loop);
+    }
+    drawStage(0);
+    requestAnimationFrame(loop);
+  }
+
+  canvas.onpointerdown = e => { _replayTargetYaw = null; dragging = true; lx = e.clientX; ly = e.clientY; };
+  window.onpointermove = e => { if (!dragging) return; yaw -= (e.clientX - lx) * 0.005; pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; };
+  window.onpointerup = () => { dragging = false; };
+  document.getElementById('rPlayBtn').onclick = () => { playing = !playing; document.getElementById('rPlayBtn').textContent = playing ? 'Pause Auto-Pan' : 'Resume Auto-Pan'; };
+  document.getElementById('rGyroBtn').onclick = async () => {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try { const res = await DeviceOrientationEvent.requestPermission(); if (res !== 'granted') return; } catch { statusEl.textContent = 'Gyro requires HTTPS on iOS — drag to look around'; return; }
+    }
+    window.addEventListener('deviceorientation', ev => { if (ev.alpha !== null && !dragging) { yaw = ev.alpha * Math.PI / 180; pitch = Math.max(-1.4, Math.min(1.4, ((ev.beta || 90) - 90) * Math.PI / 180)); } });
+    statusEl.textContent = 'Gyroscope active — tilt phone or drag';
+  };
+  document.getElementById('rMediaInput').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f);
+    if (f.type.startsWith('video/')) {
+      const v = document.createElement('video'); v.src = url; v.loop = true; v.muted = true; v.playsInline = true; v.play();
+      customMedia = v; isVideo = true; statusEl.textContent = 'Playing 360° video: ' + f.name;
+    } else {
+      const img = new Image(); img.onload = () => { customMedia = img; isVideo = false; statusEl.textContent = 'Viewing 360° photo: ' + f.name; }; img.src = url;
+    }
+  };
+}
+
+// Modals for Real CRUD
+const modal = document.getElementById('modal');
+let modalCtx = null;
+
+window.openModal = function(kind, editId = null) {
+  const evt = activeEvent();
+  const titleEl = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  modalCtx = { kind, editId };
+
+  if (kind === 'event') {
+    titleEl.textContent = 'Create New Event Workspace';
+    body.innerHTML = `
+      <div class="field"><label>Couple or Event Name</label><input name="name" required placeholder="Vikram &amp; Tara"></div>
+      <div class="field-row">
+        <div class="field"><label>Event Date</label><input name="date" type="date" required value="2027-03-15"></div>
+        <div class="field"><label>Package Tier</label><select name="tier"><option>Gallery</option><option>Guest Experience</option><option selected>Planner Pro</option><option>Agency</option></select></div>
+      </div>
+      <div class="field"><label>Venue</label><input name="venue" required placeholder="Taj Mahal Palace, Colaba"></div>
+      <div class="field"><label>Lead Planner</label><input name="lead" required value="Rohan Malhotra"></div>
+    `;
+  } else if (kind === 'collection') {
+    titleEl.textContent = 'New Photo Collection';
+    body.innerHTML = `<div class="field"><label>Collection Name</label><input name="name" required placeholder="Cocktail Reception"></div>`;
+  } else if (kind === 'guest') {
+    const g = editId ? evt.guests.find(x => x.id === editId) : null;
+    titleEl.textContent = g ? 'Update Household RSVP' : 'Add / Update Household RSVP';
+    body.innerHTML = `
+      <div class="field"><label>Household Name (Deduplicates automatically)</label><input name="household" required value="${esc(g?.household || '')}" placeholder="Patel Family (Juhu)"></div>
+      <div class="field-row">
+        <div class="field"><label>Confirmed Guests</label><input name="confirmed" type="number" min="0" required value="${g?.confirmed ?? 2}"></div>
+        <div class="field"><label>Vegetarian Meals</label><input name="veg" type="number" min="0" required value="${g?.veg ?? 2}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Room / Table Assignment</label><input name="room" value="${esc(g?.room || '')}" placeholder="Room 304 · Table 6"></div>
+        <div class="field"><label>RSVP Status</label><select name="rsvp"><option ${g?.rsvp==='Confirmed'?'selected':''}>Confirmed</option><option ${g?.rsvp==='Awaiting'?'selected':''}>Awaiting</option><option ${g?.rsvp==='Declined'?'selected':''}>Declined</option></select></div>
+      </div>
+      <div class="field"><label>Airport / Station Pickup</label><input name="pickup" value="${esc(g?.pickup || '')}" placeholder="BOM Terminal 2 · 15:00"></div>
+    `;
+  } else if (kind === 'vendor') {
+    const v = editId ? evt.vendors.find(x => x.id === editId) : null;
+    titleEl.textContent = v ? 'Update Vendor Contract' : 'Add Vendor Contract';
+    body.innerHTML = `
+      <div class="field"><label>Vendor Name</label><input name="name" required value="${esc(v?.name || '')}" placeholder="Floral Artistry Mumbai"></div>
+      <div class="field"><label>Category</label><input name="category" required value="${esc(v?.category || '')}" placeholder="Decor &amp; Stage"></div>
+      <div class="field-row">
+        <div class="field"><label>Planned ₹</label><input name="planned" type="number" min="0" required value="${v?.planned ?? 100000}"></div>
+        <div class="field"><label>Agreed ₹</label><input name="agreed" type="number" min="0" required value="${v?.agreed ?? 100000}"></div>
+      </div>
+      <div class="field"><label>Paid to Date ₹</label><input name="paid" type="number" min="0" required value="${v?.paid ?? 0}"></div>
+    `;
+  } else if (kind === 'cue') {
+    const c = editId ? evt.cues.find(x => x.id === editId) : null;
+    titleEl.textContent = c ? 'Edit Stage Cue' : 'Add Stage Cue';
+    body.innerHTML = `
+      <div class="field-row">
+        <div class="field"><label>Cue Time</label><input name="time" type="time" required value="${esc(c?.time || '20:00')}"></div>
+        <div class="field"><label>Status</label><select name="status"><option ${c?.status==='Needs Cue'?'selected':''}>Needs Cue</option><option ${c?.status==='Rehearsed'?'selected':''}>Rehearsed</option><option ${c?.status==='Ready'?'selected':''}>Ready</option></select></div>
+      </div>
+      <div class="field"><label>Performance Title</label><input name="title" required value="${esc(c?.title || '')}" placeholder="Sisters Sangeet Medley"></div>
+      <div class="field"><label>Audio Track</label><input name="track" required value="${esc(c?.track || '')}" placeholder="London Thumakda (3m40s)"></div>
+      <div class="field-row">
+        <div class="field"><label>Performers</label><input name="performers" required value="${esc(c?.performers || '')}" placeholder="5 Cousins"></div>
+        <div class="field"><label>Stage Lead</label><input name="lead" required value="${esc(c?.lead || 'Rohan')}"></div>
+      </div>
+      <div class="field"><label>Choreographer Note (Visible to Client)</label><input name="choreoNote" value="${esc(c?.choreoNote || '')}" placeholder="Enter from left stage; cue confetti at drop"></div>
+      <div class="field-row">
+        <div class="field"><label>Practice Video (.mp4 / .webm)</label><input id="cueVideoFile" type="file" accept="video/*"></div>
+        <div class="field"><label>Client Portal Visibility</label><select name="visibleToClient"><option value="true" ${c?.visibleToClient!==false?'selected':''}>Visible to Client</option><option value="false" ${c?.visibleToClient===false?'selected':''}>Hidden (Internal Draft)</option></select></div>
+      </div>
+    `;
+  } else if (kind === 'rehearsal') {
+    const r = editId ? evt.rehearsals.find(x => x.id === editId) : null;
+    titleEl.textContent = r ? 'Edit Rehearsal' : 'Schedule Rehearsal';
+    body.innerHTML = `
+      <div class="field"><label>Group</label><input name="group" required value="${esc(r?.group || '')}" placeholder="Cousins Group"></div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input name="date" type="date" required value="${esc(r?.date || '2026-12-15')}"></div>
+        <div class="field"><label>Time</label><input name="time" type="time" required value="${esc(r?.time || '18:00')}"></div>
+      </div>
+      <div class="field"><label>Song</label><input name="song" required value="${esc(r?.song || '')}" placeholder="Kala Chashma"></div>
+      <div class="field-row">
+        <div class="field"><label>Coordinator</label><input name="coordinator" required value="${esc(r?.coordinator || 'Ananya')}"></div>
+        <div class="field"><label>Status</label><select name="status"><option ${r?.status==='Scheduled'?'selected':''}>Scheduled</option><option ${r?.status==='Confirmed'?'selected':''}>Confirmed</option></select></div>
+      </div>
+    `;
+  } else if (kind === 'task') {
+    const t = editId ? evt.tasks.find(x => x.id === editId) : null;
+    titleEl.textContent = t ? 'Edit Production Task' : 'Add Production Task';
+    body.innerHTML = `
+      <div class="field"><label>Task</label><input name="title" required value="${esc(t?.title || '')}" placeholder="Confirm stage monitors"></div>
+      <div class="field-row">
+        <div class="field"><label>Owner</label><input name="owner" required value="${esc(t?.owner || 'Rohan')}"></div>
+        <div class="field"><label>Due Date</label><input name="due" type="date" required value="${esc(t?.due || '2026-12-18')}"></div>
+      </div>
+      <div class="field"><label>Status</label><select name="status"><option ${t?.status==='Open'?'selected':''}>Open</option><option ${t?.status==='In progress'?'selected':''}>In progress</option><option ${t?.status==='Done'?'selected':''}>Done</option></select></div>
+    `;
+  } else if (kind === 'enquiry') {
+    const e = editId ? state.enquiries.find(x => x.id === editId) : null;
+    titleEl.textContent = e ? 'Update Enquiry' : 'Log New Enquiry';
+    body.innerHTML = `
+      <div class="field"><label>Client / Couple Name</label><input name="client" required value="${esc(e?.client || '')}" placeholder="Kabir &amp; Rhea"></div>
+      <div class="field-row">
+        <div class="field"><label>Phone / WhatsApp</label><input name="phone" required value="${esc(e?.phone || '')}" placeholder="+91 98200 11223"></div>
+        <div class="field"><label>Event Date</label><input name="date" type="date" required value="${esc(e?.date || '2027-02-14')}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Source / Partner Ref</label><input name="source" required value="${esc(e?.source || 'Website planner')}" placeholder="Referral: studio_raj"></div>
+        <div class="field"><label>Package</label><select name="pkg"><option ${e?.pkg==='Gallery'?'selected':''}>Gallery</option><option ${e?.pkg==='Guest Experience'?'selected':''}>Guest Experience</option><option ${e?.pkg==='Planner Pro'?'selected':''}>Planner Pro</option><option ${e?.pkg==='Agency'?'selected':''}>Agency</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Stage</label><select name="stage"><option ${e?.stage==='Enquiry'?'selected':''}>Enquiry</option><option ${e?.stage==='Qualified'?'selected':''}>Qualified</option><option ${e?.stage==='Quoted'?'selected':''}>Quoted</option><option ${e?.stage==='Booked'?'selected':''}>Booked</option><option ${e?.stage==='Closed'?'selected':''}>Closed</option></select></div>
+        <div class="field"><label>Quote ₹</label><input name="quote" type="number" min="0" value="${e?.quote ?? 0}"></div>
+      </div>
+      <div class="field"><label>Booking Value ₹</label><input name="booking" type="number" min="0" value="${e?.booking ?? 0}"></div>
+    `;
+  }
+  modal.showModal();
+};
+
+document.getElementById('modalForm').onsubmit = async e => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target).entries());
+  const evt = activeEvent();
+  const { kind, editId } = modalCtx;
+
+  if (kind === 'event') {
+    const ne = { id: 'evt-' + Date.now(), name: v.name.trim(), subtitle: `${v.venue} · ${v.tier}`, date: v.date, venue: v.venue, tier: v.tier, lead: v.lead, sangeetConfig: { start: '19:00', acts: 6, length: 4, gap: 2 }, cues: [], clientRequests: [], rehearsals: [], tasks: [], guests: [], vendors: [], collections: [{ id: 'col-' + Date.now(), name: 'Main Celebration', cap: 1000 }], shares: [] };
+    state.events.push(ne); state.activeEventId = ne.id;
+    saveState(`Created workspace: ${ne.name}`);
+  } else if (kind === 'collection') {
+    const nm = v.name.trim();
+    if (nm && !evt.collections.some(c => c.name.toLowerCase() === nm.toLowerCase())) {
+      evt.collections.push({ id: 'col-' + Date.now(), name: nm, cap: 1000 });
+    }
+    activeCollectionName = nm;
+    saveState(`Added collection: ${nm}`);
+  } else if (kind === 'guest') {
+    if (Number(v.veg) > Number(v.confirmed)) { toast('Error: Vegetarian meals cannot exceed confirmed guests.'); return; }
+    const norm = v.household.trim().toLowerCase();
+    const match = editId ? evt.guests.find(x => x.id === editId) : evt.guests.find(x => x.household.trim().toLowerCase() === norm);
+    const rec = { id: match?.id || 'g' + Date.now(), household: v.household.trim(), confirmed: Number(v.confirmed), veg: Number(v.veg), room: v.room.trim(), pickup: v.pickup.trim(), rsvp: v.rsvp };
+    if (match) Object.assign(match, rec); else evt.guests.push(rec);
+    const rk = normalizeRoomKey(rec.room);
+    const dupRoom = rk && evt.guests.some(x => x.id !== rec.id && normalizeRoomKey(x.room) === rk);
+    saveState(dupRoom ? `Saved — Warning: ${rec.room} is assigned to multiple families` : (match ? `Updated ${rec.household} RSVP` : `Added ${rec.household}`));
+  } else if (kind === 'vendor') {
+    const rec = { id: editId || 'v' + Date.now(), name: v.name.trim(), category: v.category.trim(), planned: Number(v.planned), agreed: Number(v.agreed), paid: Number(v.paid) };
+    if (editId) Object.assign(evt.vendors.find(x => x.id === editId), rec); else evt.vendors.push(rec);
+    saveState(`Saved vendor: ${rec.name}`);
+  } else if (kind === 'cue') {
+    const existingCue = editId ? evt.cues.find(x => x.id === editId) : null;
+    let videoId = existingCue?.videoId || '';
+    let videoName = existingCue?.videoName || '';
+    const videoInput = document.getElementById('cueVideoFile');
+    if (videoInput && videoInput.files && videoInput.files[0]) {
+      const f = videoInput.files[0];
+      videoId = 'vid-' + Date.now();
+      videoName = f.name;
+      await savePracticeVideo(videoId, f).catch(() => {});
+    }
+    const rec = {
+      id: editId || 'c' + Date.now(),
+      time: v.time,
+      title: v.title.trim(),
+      track: v.track.trim(),
+      performers: v.performers.trim(),
+      lead: v.lead.trim(),
+      status: v.status,
+      choreoNote: (v.choreoNote || '').trim(),
+      visibleToClient: v.visibleToClient !== 'false',
+      videoId,
+      videoName
+    };
+    if (existingCue) Object.assign(existingCue, rec); else evt.cues.push(rec);
+    evt.cues.sort((a, b) => a.time.localeCompare(b.time));
+    saveState(`Saved cue: ${rec.title}`);
+  } else if (kind === 'rehearsal') {
+    const rec = { id: editId || 'r' + Date.now(), group: v.group.trim(), date: v.date, time: v.time, song: v.song.trim(), coordinator: v.coordinator.trim(), status: v.status };
+    if (editId) Object.assign(evt.rehearsals.find(x => x.id === editId), rec); else evt.rehearsals.push(rec);
+    saveState(`Saved rehearsal: ${rec.group}`);
+  } else if (kind === 'task') {
+    const rec = { id: editId || 't' + Date.now(), title: v.title.trim(), owner: v.owner.trim(), due: v.due, status: v.status };
+    if (editId) Object.assign(evt.tasks.find(x => x.id === editId), rec); else evt.tasks.push(rec);
+    saveState(`Saved task`);
+  } else if (kind === 'enquiry') {
+    const key = `${v.phone.trim().toLowerCase()}|${v.date}`;
+    const match = editId ? state.enquiries.find(x => x.id === editId) : state.enquiries.find(x => `${x.phone.trim().toLowerCase()}|${x.date}` === key);
+    const rec = { id: match?.id || 'e' + Date.now(), client: v.client.trim(), phone: v.phone.trim(), date: v.date, source: v.source.trim(), campaign: match?.campaign || 'direct', pkg: v.pkg, stage: v.stage, quote: Number(v.quote || 0), booking: Number(v.booking || 0), consent: 'Granted' };
+    if (match) Object.assign(match, rec); else state.enquiries.unshift(rec);
+    saveState(match ? `Updated existing enquiry for ${rec.client}` : `Saved enquiry for ${rec.client}`);
+  }
+  modal.close();
+  render();
+};
+
+window.exportFullJSON = function() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'step-in-sync-backup.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+window.resetWorkspace = function() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = structuredClone(SEED_DATA);
+  saveState('Workspace reset to default events');
+  render();
+};
+
+document.getElementById('modalClose').onclick = () => modal.close();
+document.getElementById('modalCancel').onclick = () => modal.close();
+document.getElementById('eventPicker').onchange = e => { state.activeEventId = e.target.value; activeCollectionName = ''; saveState(); render(); loadVaultPhotos(); };
+document.getElementById('newEventBtn').onclick = () => openModal('event');
+document.getElementById('globalSearch').oninput = e => { searchTerm = e.target.value; renderSearchDropdown(); render(); };
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) document.getElementById('searchDropdown').classList.remove('open'); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { e.preventDefault(); document.getElementById('globalSearch').focus(); }
+  if (e.key === 'Escape') {
+    document.getElementById('searchDropdown').classList.remove('open');
+    document.getElementById('lightbox').dataset.open = 'false';
+    if (modal.open) modal.close();
+  }
+});
+document.getElementById('menuToggle').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('primaryActionBtn').onclick = () => {
+  const map = { overview: 'guest', enquiries: 'enquiry', sangeet: 'cue', guests: 'guest', vendors: 'vendor', gallery: 'collection', replay: 'event', settings: 'event' };
+  openModal(map[currentRoute] || 'guest');
+};
+
+for (const btn of document.querySelectorAll('.nav-item')) {
+  btn.onclick = () => navigate(btn.dataset.route);
+}
+
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) { state = loadState(); render(); }
+});
+
+hydrateRemoteWorkspace();
+loadVaultPhotos();
+render();
+</script>
+</body>
+</html>
