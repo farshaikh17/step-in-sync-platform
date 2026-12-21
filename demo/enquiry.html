@@ -197,7 +197,7 @@ $('enquiryForm').onsubmit=e=>{
   }
   try{localStorage.setItem(enqKey,JSON.stringify(list))}catch{}
   syncToEventDesk(record);
-  if(location.protocol.startsWith('http')){
+  if(location.protocol.startsWith('http')&&typeof fetch==='function'){
     fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)}).catch(()=>{});
   }
 
