@@ -638,10 +638,33 @@ async function hydrateRemoteWorkspace() {
     if (data && data.exists && data.payload && Array.isArray(data.payload.events)) {
       state = data.payload;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      render();
     } else {
       fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
     }
+    try {
+      const er = await fetch('/api/enquiries');
+      if (er.ok && (er.headers.get('content-type') || '').includes('application/json')) {
+        const ej = await er.json();
+        const target = activeEvent();
+        if (target && Array.isArray(ej.enquiries)) {
+          if (!Array.isArray(target.enquiries)) target.enquiries = [];
+          for (const item of ej.enquiries) {
+            const key = `${(item.phone || '').toLowerCase()}|${item.eventDate || ''}`;
+            const exists = target.enquiries.find(e => `${(e.phone || '').toLowerCase()}|${e.date}` === key);
+            if (!exists && item.client) {
+              target.enquiries.unshift({
+                id: 'd1_' + Math.random().toString(36).slice(2, 8),
+                client: item.client, phone: item.phone || '', date: item.eventDate || '',
+                source: item.ref ? `Referral: ${item.ref}` : 'Website planner',
+                campaign: item.campaign || 'direct', pkg: item.package || 'Gallery',
+                stage: item.bookingStatus || 'Enquiry', quote: 0, booking: 0, consent: item.consent || 'Granted'
+              });
+            }
+          }
+        }
+      }
+    } catch {}
+    render();
   } catch {}
 }
 

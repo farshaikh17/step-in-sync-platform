@@ -59,9 +59,17 @@ export default {
     }
 
     // Owned enquiry funnel endpoint with partner attribution and deduplication
+    if (method === 'GET' && path === '/api/enquiries') {
+      const rows = await env.DB.prepare(
+        'SELECT client_name AS client, phone, event_date AS eventDate, package_tier AS package, page, campaign, partner_ref AS ref, consent, booking_status AS bookingStatus, updated_at AS updatedAt FROM enquiries ORDER BY updated_at DESC LIMIT 200'
+      ).all();
+      return json({ ok: true, enquiries: rows.results || [] });
+    }
+
     if (method === 'POST' && path === '/api/enquiries') {
       const body = await request.json().catch(() => null);
-      if (!body || !body.clientName || !body.phone || !body.eventDate || body.consent !== 'Granted') {
+      const clientName = body && String(body.clientName || body.client || '').trim();
+      if (!body || !clientName || !body.phone || !body.eventDate || body.consent !== 'Granted') {
         return json({ error: 'Missing required enquiry fields or consent.' }, 400);
       }
       const dedupeKey = `${String(body.phone).trim().toLowerCase()}|${String(body.eventDate).trim()}`;
@@ -80,7 +88,7 @@ export default {
         .bind(
           body.orgId || 'step-in-sync',
           dedupeKey,
-          String(body.clientName).trim(),
+          clientName,
           String(body.phone).trim(),
           String(body.eventDate).trim(),
           String(body.package || 'Gallery'),
@@ -144,7 +152,20 @@ export default {
 
         const r2Key = `events/${eventId}/${collectionId}/${hash}.jpg`;
         const contentType = request.headers.get('Content-Type') || 'image/jpeg';
-        await env.MEDIA.put(r2Key, bytes, { httpMetadata: { contentType } });
+        if (env.MEDIA) {
+          await env.MEDIA.put(r2Key, bytes, { httpMetadata: { contentType } });
+        } else {
+          if (bytes.byteLength > 700 * 1024) {
+            return json({ error: 'D1 pilot fallback accepts images up to 700 KB; enable R2 for 12 MB originals.' }, 413);
+          }
+          let bin = '';
+          for (let i = 0; i < bytes.length; i += 0x8000) {
+            bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          }
+          await env.DB.prepare('INSERT OR REPLACE INTO photo_blobs (r2_key, data) VALUES (?, ?)')
+            .bind(r2Key, btoa(bin))
+            .run();
+        }
 
         await env.DB.prepare('INSERT INTO photos (event_id, collection_id, hash, r2_key, content_type, created_at) VALUES (?, ?, ?, ?, ?, ?)')
           .bind(eventId, collectionId, hash, r2Key, contentType, now)
@@ -202,10 +223,21 @@ export default {
         .first();
       if (!photo) return json({ error: 'Photo not found.' }, 404);
 
-      const obj = await env.MEDIA.get(photo.r2_key);
-      if (!obj) return json({ error: 'Object missing.' }, 404);
+      let body;
+      if (env.MEDIA) {
+        const obj = await env.MEDIA.get(photo.r2_key);
+        if (!obj) return json({ error: 'Object missing.' }, 404);
+        body = obj.body;
+      } else {
+        const blobRow = await env.DB.prepare('SELECT data FROM photo_blobs WHERE r2_key = ?').bind(photo.r2_key).first();
+        if (!blobRow) return json({ error: 'Object missing.' }, 404);
+        const binStr = atob(blobRow.data);
+        const out = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) out[i] = binStr.charCodeAt(i);
+        body = out;
+      }
 
-      return new Response(obj.body, {
+      return new Response(body, {
         headers: {
           'Content-Type': photo.content_type || 'image/jpeg',
           'Cache-Control': 'no-store',

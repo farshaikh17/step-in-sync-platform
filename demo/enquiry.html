@@ -197,6 +197,9 @@ $('enquiryForm').onsubmit=e=>{
   }
   try{localStorage.setItem(enqKey,JSON.stringify(list))}catch{}
   syncToEventDesk(record);
+  if(location.protocol.startsWith('http')){
+    fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(record)}).catch(()=>{});
+  }
 
   $('status').textContent=duplicate
     ?'Duplicate enquiry detected for this phone and date — updated existing enquiry record (1 total).'

@@ -72,3 +72,8 @@ CREATE TABLE IF NOT EXISTS workspaces (
   payload TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS photo_blobs (
+  r2_key TEXT PRIMARY KEY,
+  data TEXT NOT NULL
+);

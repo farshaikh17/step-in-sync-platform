@@ -13,6 +13,7 @@ function createMockEnv() {
   const enquiries = new Map();
   const r2Objects = new Map();
   const workspaces = new Map();
+  const photoBlobs = new Map();
   let autoPhotoId = 1;
   let autoEnqId = 1;
 
@@ -55,6 +56,10 @@ function createMockEnv() {
             const c = collections.get(s.collection_id);
             return { collection_id: s.collection_id, album: c ? c.name : '' };
           }
+          if (normalized.startsWith('SELECT data FROM photo_blobs WHERE r2_key = ?')) {
+            const data = photoBlobs.get(bound[0]);
+            return data ? { data } : null;
+          }
           if (normalized.startsWith('SELECT p.r2_key, p.content_type FROM photos p JOIN share_members')) {
             const m = shareMembers.find((x) => x.token === bound[0] && x.photo_id === bound[1]);
             if (!m) return null;
@@ -70,6 +75,16 @@ function createMockEnv() {
               .sort((a, b) => a.photo_id - b.photo_id)
               .map((x) => ({ photo_id: x.photo_id }));
             return { results };
+          }
+          if (normalized.startsWith('SELECT client_name AS client')) {
+            return {
+              results: Array.from(enquiries.values()).map((e) => ({
+                client: e.client_name, phone: e.phone, eventDate: e.event_date,
+                package: e.package_tier, page: e.page, campaign: e.campaign,
+                ref: e.partner_ref, consent: e.consent, bookingStatus: e.booking_status,
+                updatedAt: e.updated_at,
+              })),
+            };
           }
           throw new Error('Unhandled all SQL: ' + normalized);
         },
@@ -115,6 +130,10 @@ function createMockEnv() {
             for (const p of photos.filter((x) => x.collection_id === bound[1])) {
               shareMembers.push({ token: bound[0], photo_id: p.id });
             }
+            return { success: true };
+          }
+          if (normalized.startsWith('INSERT OR REPLACE INTO photo_blobs')) {
+            photoBlobs.set(bound[0], bound[1]);
             return { success: true };
           }
           if (normalized.startsWith('UPDATE shares SET revoked = 1')) {
@@ -173,10 +192,14 @@ function createMockEnv() {
   assert.equal(enq1.status, 200);
   assert.equal((await enq1.json()).duplicate, false);
 
-  const enq2 = await worker.fetch(new Request('https://gallery.stepinsync.in/api/enquiries', { method: 'POST', body: JSON.stringify(enqPayload) }), env);
+  const enq2 = await worker.fetch(new Request('https://gallery.stepinsync.in/api/enquiries', { method: 'POST', body: JSON.stringify({ ...enqPayload, client: enqPayload.clientName, clientName: undefined }) }), env);
   assert.equal(enq2.status, 200);
   assert.equal((await enq2.json()).duplicate, true);
   assert.equal(env._enquiries.size, 1);
+
+  const enqGet = await worker.fetch(new Request('https://gallery.stepinsync.in/api/enquiries'), env);
+  assert.equal(enqGet.status, 200);
+  assert.equal((await enqGet.json()).enquiries.length, 1);
 
   // 3. Unauthorized admin rejection
   const unauth = await worker.fetch(new Request('https://gallery.stepinsync.in/admin/events', { method: 'POST', body: '{}' }), env);
@@ -253,6 +276,26 @@ function createMockEnv() {
   assert.equal(await homeRes.text(), 'ASSET:/showcase.html');
   const clientRes = await worker.fetch(new Request('https://app.stepinsync.com/client'), env);
   assert.equal(await clientRes.text(), 'ASSET:/client.html');
+
+  // 7. D1 photo_blobs fallback when R2 is not provisioned
+  const envNoR2 = createMockEnv();
+  delete envNoR2.MEDIA;
+  await worker.fetch(new Request('https://gallery.stepinsync.in/admin/events', {
+    method: 'POST', headers: authHeader,
+    body: JSON.stringify({ id: 'evt-d1', name: 'D1 Pilot' }),
+  }), envNoR2);
+  const upD1 = await worker.fetch(new Request('https://gallery.stepinsync.in/admin/upload', {
+    method: 'POST', headers: { ...authHeader, 'X-Event-Id': 'evt-d1', 'X-Album': 'Sangeet' },
+    body: new Uint8Array([9, 8, 7, 6]),
+  }), envNoR2);
+  assert.equal(upD1.status, 200);
+  const shareD1 = await (await worker.fetch(new Request('https://gallery.stepinsync.in/admin/share', {
+    method: 'POST', headers: authHeader,
+    body: JSON.stringify({ eventId: 'evt-d1', album: 'Sangeet' }),
+  }), envNoR2)).json();
+  const imgD1 = await worker.fetch(new Request(`https://gallery.stepinsync.in/view/${shareD1.token}/1`), envNoR2);
+  assert.equal(imgD1.status, 200);
+  assert.deepEqual(new Uint8Array(await imgD1.arrayBuffer()), new Uint8Array([9, 8, 7, 6]));
 
   console.log('Cloudflare Worker multi-tenant & security checks passed.');
 })();
