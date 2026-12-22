@@ -103,8 +103,11 @@ export default {
       return json({ ok: true, duplicate: Boolean(existing) });
     }
 
-    // Admin routes (require ADMIN_TOKEN secret)
-    if (path.startsWith('/admin/')) {
+    // Admin API routes (require ADMIN_TOKEN secret; keep GET /admin/* open for frontend app assets)
+    const isAdminApiRoute =
+      (path === '/admin/events' || path === '/admin/upload' || path === '/admin/share' || path === '/admin/revoke') &&
+      method === 'POST';
+    if (isAdminApiRoute) {
       const auth = request.headers.get('Authorization') || '';
       const expected = env.ADMIN_TOKEN ? `Bearer ${env.ADMIN_TOKEN}` : '';
       if (!expected || !constantTimeEqual(auth, expected)) {
@@ -246,21 +249,58 @@ export default {
       });
     }
 
-    // Serve static frontend pages via Cloudflare Workers Assets when bound
+    // Serve unified static bundle: public website at / and platform apps under /admin/
     if (env.ASSETS && method === 'GET') {
-      const routeMap = {
-        '/': '/showcase.html',
-        '/showcase': '/showcase.html',
-        '/app': '/app.html',
-        '/client': '/client.html',
-        '/sangeet': '/sangeet-planner.html',
-        '/enquiry': '/enquiry.html',
-        '/desk': '/event-desk.html',
-        '/replay': '/wedding-replay.html',
+      // Redirect /admin -> /admin/ so relative links inside app.html, showcase.html & client.html resolve under /admin/
+      if (path === '/admin') {
+        return new Response(null, { status: 302, headers: { Location: '/admin/' + url.search } });
+      }
+
+      // Redirect legacy top-level app paths into /admin/ so existing bookmarks continue working
+      const legacyRedirects = {
+        '/app': '/admin/',
+        '/showcase': '/admin/showcase.html',
+        '/client': '/admin/client.html',
+        '/sangeet': '/admin/sangeet-planner.html',
+        '/enquiry': '/admin/enquiry.html',
+        '/desk': '/admin/event-desk.html',
+        '/replay': '/admin/wedding-replay.html',
       };
-      const targetPath = routeMap[path] || path;
-      const assetUrl = new URL(targetPath + url.search, url.origin);
-      return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      if (legacyRedirects[path]) {
+        return new Response(null, { status: 302, headers: { Location: legacyRedirects[path] + url.search } });
+      }
+
+      const adminRouteMap = {
+        '/admin/': '/admin/index.html',
+        '/admin/app': '/admin/app.html',
+        '/admin/showcase': '/admin/showcase.html',
+        '/admin/client': '/admin/client.html',
+        '/admin/sangeet': '/admin/sangeet-planner.html',
+        '/admin/enquiry': '/admin/enquiry.html',
+        '/admin/desk': '/admin/event-desk.html',
+        '/admin/replay': '/admin/wedding-replay.html',
+      };
+      if (adminRouteMap[path]) {
+        const assetUrl = new URL(adminRouteMap[path] + url.search, url.origin);
+        return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      }
+
+      if (path === '/') {
+        const assetUrl = new URL('/index.html' + url.search, url.origin);
+        return env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      }
+
+      // Direct static asset fetch (e.g., /assets/*, /admin/*.html, /robots.txt, /placeholder.svg)
+      const directUrl = new URL(path + url.search, url.origin);
+      const assetRes = await env.ASSETS.fetch(new Request(directUrl.toString(), request));
+      if (assetRes.status !== 404) return assetRes;
+
+      // SPA fallback for public React website routes (non-API, non-admin, no file extension)
+      if (!path.startsWith('/api/') && !path.startsWith('/admin/') && !/\.[a-zA-Z0-9]+$/.test(path)) {
+        const spaUrl = new URL('/index.html' + url.search, url.origin);
+        return env.ASSETS.fetch(new Request(spaUrl.toString(), request));
+      }
+      return assetRes;
     }
 
     return json({ error: 'Not found' }, 404);

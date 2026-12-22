@@ -6,4 +6,7 @@ node_modules/
 .sis-mcp-data/
 .wrangler/
 .vercel/
+dist/
+site/dist/
+site/node_modules/
 

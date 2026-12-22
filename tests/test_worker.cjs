@@ -273,9 +273,19 @@ function createMockEnv() {
   assert.equal((await wsGet.json()).payload.events[0].name, 'Aarav & Meera');
 
   const homeRes = await worker.fetch(new Request('https://app.stepinsync.com/'), env);
-  assert.equal(await homeRes.text(), 'ASSET:/showcase.html');
-  const clientRes = await worker.fetch(new Request('https://app.stepinsync.com/client'), env);
-  assert.equal(await clientRes.text(), 'ASSET:/client.html');
+  assert.equal(await homeRes.text(), 'ASSET:/index.html');
+  const adminRedir = await worker.fetch(new Request('https://app.stepinsync.com/admin'), env);
+  assert.equal(adminRedir.status, 302);
+  assert.equal(adminRedir.headers.get('Location'), '/admin/');
+  const adminRoot = await worker.fetch(new Request('https://app.stepinsync.com/admin/'), env);
+  assert.equal(await adminRoot.text(), 'ASSET:/admin/index.html');
+  const adminShowcase = await worker.fetch(new Request('https://app.stepinsync.com/admin/showcase'), env);
+  assert.equal(await adminShowcase.text(), 'ASSET:/admin/showcase.html');
+  const adminClient = await worker.fetch(new Request('https://app.stepinsync.com/admin/client?event=evt-1'), env);
+  assert.equal(await adminClient.text(), 'ASSET:/admin/client.html');
+  const legacyClient = await worker.fetch(new Request('https://app.stepinsync.com/client?event=evt-1'), env);
+  assert.equal(legacyClient.status, 302);
+  assert.equal(legacyClient.headers.get('Location'), '/admin/client.html?event=evt-1');
 
   // 7. D1 photo_blobs fallback when R2 is not provisioned
   const envNoR2 = createMockEnv();

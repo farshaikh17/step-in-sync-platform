@@ -6,11 +6,12 @@
   "description": "Step in Sync Mumbai wedding & celebration platform: Obsidian & Gold Client Portal, Choreographer Sangeet Sync, Gallery Photo Vault, Partner Funnel, Cloudflare Worker + Vercel builds, and Antigravity MCP App.",
   "scripts": {
     "preview": "python studio/gallery.py --port 8765",
+    "build": "node scripts/build-dist.mjs",
     "mcp": "python mcp/server.py",
     "test:node": "node tests/event-desk.cjs && node tests/enquiry-funnel.cjs && node tests/test_worker.cjs",
     "test:py": "python -m unittest discover -s tests -v",
     "test": "node tests/event-desk.cjs && node tests/enquiry-funnel.cjs && node tests/test_worker.cjs && python -m unittest discover -s tests -v",
-    "deploy:cloudflare": "npx wrangler deploy --config cloudflare/wrangler.jsonc",
+    "deploy:cloudflare": "node scripts/build-dist.mjs && npx wrangler deploy --config cloudflare/wrangler.jsonc",
     "deploy:vercel": "npx vercel --prod"
   },
   "devDependencies": {
