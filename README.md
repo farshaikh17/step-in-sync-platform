@@ -1,51 +1,54 @@
-# Step in Sync
+# Step in Sync Platform
 
-A digital wedding-planning suite for Indian celebrations. Step in Sync owns the product and can use it in its own events. Planners and studios can later license the same modules. This repository holds the demo, product roadmap, acceptance checks and release handoff.
+Unified monorepo for **Step in Sync** — Mumbai event management, wedding choreography, client celebration portals, private photo delivery, and agency operations, deployed on **Cloudflare Workers + D1**.
 
-## Try the demo
+## Live Preview
+- **Public Website (`/`):** https://step-in-sync-platform.farshaikh17.workers.dev/
+- **Team & Choreographer Command App (`/admin/`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/
+- **Show-Off Showcase (`/admin/showcase`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/showcase
+- **Couple & Family Portal (`/admin/client`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/client?event=evt-aarav-meera
+- **Sangeet Calculator → Enquiry Funnel (`/admin/sangeet`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/sangeet
+- **Event Desk (`/admin/desk`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/desk
+- **360° Spatial Replay (`/admin/replay`):** https://step-in-sync-platform.farshaikh17.workers.dev/admin/replay
 
-Open demo/index.html in a browser. Browse a fictional wedding schedule, record an RSVP, and preview selected local pictures. Guest counts and schedule changes are kept in this browser. Photos stay in memory. Use the reset button to restore the sample. The demo does not publish photos, issue guest links, process payments, or perform face matching.
+## Repository Structure
 
-## Build order
+| Path | Purpose |
+|---|---|
+| `site/` | Public Step In Sync Events website (Vite + React + TypeScript + Tailwind + shadcn/ui), built to `/` |
+| `demo/` | Operations Command App (`app.html`), Couple Portal (`client.html`), Showcase (`showcase.html`), Sangeet Calculator (`sangeet-planner.html`), Enquiry Funnel (`enquiry.html`), Event Desk (`event-desk.html`), and 360° Replay (`wedding-replay.html`), served under `/admin/` |
+| `scripts/build-dist.mjs` | Builds `site/` and assembles the unified `dist/` folder (`/` website + `/admin/` suite) |
+| `cloudflare/` | Cloudflare Worker (`src/worker.js`), D1 schema (`schema.sql`), and Wrangler config (`wrangler.jsonc`) powering static routing, shared `/api/workspace` sync, `/api/enquiries` attribution/dedup, and token-protected gallery API routes |
+| `api/`, `vercel.json` | Optional Vercel static rewrites and serverless fallback handlers |
+| `studio/` | Local Python private gallery studio (Pillow, SQLite, loopback links, ZIP offline keepsake) |
+| `mcp/`, `.mcp.json` | Local STDIO MCP server (`mcp/server.py`) with interactive Antigravity MCP App (`ui://step-in-sync/showcase.html`) |
+| `docs/` | Product tiers (`PRODUCT.md`), sprint plan (`SPRINT.md`), and handoff brief (`HANDOFF.md`) |
+| `tests/` | Node (DOM, enquiry funnel, Worker) and Python (gallery, MCP, Playwright E2E) regression tests |
 
-Start with one real workflow: a planner delivers a wedding album, the couple chooses who sees each collection, and a guest opens an approved link on a phone. Ship that release before adding planning and agency operations. Keep the four offers in docs/PRODUCT.md as one product with server-enforced entitlements. Use the same event records when a customer upgrades.
-
-## Project files
-
-- demo/index.html — offline concept demo, with fictional event details
-- docs/PRODUCT.md — buyer, packages, data model and pricing assumptions
-- docs/HANDOFF.md — Antigravity assignment, test cases and release criteria
-
-Keep production photos, private guest lists, client contracts, tokens and identifying face data outside source control. Public portfolio examples should use expressly cleared assets. Repository visibility and commercial license are owner decisions.
-
-## Local pilot release
-
-Open **demo/event-desk.html** for eight editable department sheets: household headcounts and vegetarian meals, vendor budgets, stage cues, team assignments, enquiry attribution and booking value, rehearsals, corporate agendas, and a social draft queue. Sheets support local persistence, CSV export and print. Guest information entered here remains in the browser profile. Use a trusted device. The older fictional workspace is a separate demo with its own sample records. Sangeet timing is available in demo/sangeet-planner.html.
-
-For the **private gallery studio** use Python 3.11+ and Pillow:
-
-    python -m pip install -r studio/requirements.txt
-    python studio/gallery.py
-
-Open the private URL printed in the terminal. Upload JPEG, PNG or WebP images into a named collection. Retry an interrupted batch by selecting the same files. The server skips previously stored optimized photos in that collection. Create a guest link, open it in another browser on the same computer and download the ZIP. Extract the ZIP and open index.html offline. Links expire after 90 days and can be revoked. Revocation blocks subsequent requests. Previously saved files remain accessible to recipients. New photos require a new link. The server re-encodes previews, up to 1,800 pixels on their longest edge. Original full-resolution files are not retained.
-
-The studio binds to loopback. Guest links are local to this computer. Keep the printed admin link private. Restarting rotates the admin token; the gallery persists in ~/.step-in-sync, or the SIS_DATA directory you set before launch. The pilot supports one studio, up to 1,000 stored images; each upload is capped at 12 MiB. Production hosting, tenant accounts, disk quotas and backup/restore, retention cleanup, public HTTPS guest links and face matching still require release work. No payment or public posting is enabled.
-
-Run the gallery HTTP integration test with:
-
-    python -m unittest discover -s tests -v
-
-## Platform Showcase, Cloud Builds & Antigravity MCP
-
-- **Show-Off Showcase**: `demo/showcase.html` (or `/showcase`) — non-technical walkthrough across Couple & Family Portal (`demo/client.html`), Team & Choreographer Command (`demo/app.html`), Partner Sangeet Funnel (`demo/sangeet-planner.html` -> `demo/enquiry.html`), and 360° Spatial Replay (`demo/wedding-replay.html`).
-- **Cloudflare Worker (`cloudflare/wrangler.jsonc`, `cloudflare/src/worker.js`)**: Serves static assets, multi-tenant gallery endpoints, attributable enquiries (`POST /api/enquiries`), and shared celebration workspace sync (`GET/POST /api/workspace`) via D1 + R2.
-- **Vercel Build (`vercel.json`, `api/`)**: Static route rewrites plus serverless `/api/health`, `/api/workspace`, and `/api/enquiries` endpoints.
-- **Antigravity MCP & Cloud MCP (`.mcp.json`, `mcp/server.py`)**: Exposes `open_step_in_sync` (`ui://step-in-sync/showcase.html` interactive MCP App), `list_celebrations`, `get_sangeet_lineup`, `list_enquiries`, `log_enquiry`, and `update_rsvp`, alongside Cloudflare and Vercel MCP definitions.
-
-### Run All Checks
+## Common Commands
 
 ```bash
+# Build unified dist/ (public site at / + platform suite under /admin/)
+npm run build
+
+# Run Node regression tests
 npm run test:node
+
+# Run Python, gallery, MCP & Playwright tests (requires Pillow; Playwright optional)
 python -m unittest discover -s tests -v
+
+# Deploy unified build to Cloudflare Workers
+npm run deploy:cloudflare
+
+# Run local private gallery studio
+python -m pip install -r studio/requirements.txt
+python studio/gallery.py
+
+# Run local MCP server (STDIO JSON-RPC 2.0)
+python mcp/server.py
 ```
 
+## Security & Data Policy
+- Keep production photos, private guest lists, contracts, API tokens, and `.env` files outside source control.
+- Mutating Worker endpoints (`POST /admin/events`, `/admin/upload`, `/admin/share`, `/admin/revoke`) require the `ADMIN_TOKEN` Cloudflare Worker secret (`npx wrangler secret put ADMIN_TOKEN`).
+- Demo workspaces use fictional Mumbai celebration records and cleared demonstration flows.
